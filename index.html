@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070B1C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Moonie">
+<title>Moonie Wettnoze — Monk 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Layout and controls follow CM Monk's "It's Monkin' Time"; palette is moonlit night + cinnamon fire */
+  :root{
+    --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
+    --void:#070B1C; --panel:#111A3A; --panel-2:#18234D;
+    --line:#2A3A72; --line-soft:#1E2B5A;
+    --text:#EEF2FF; --mute:#A9B6DE; --dim:#8E9CCB; --dimmer:#6676A8;
+    --fire:#FF7A2E; --fire-hi:#FFAA73; --fire-dim:#7A3412;
+    --gold:#FFD166; --gold-hi:#FFE3A1; --gold-dim:#6B5418;
+    --moon:#8FD3FF; --moon-hi:#C4E8FF; --moon-dim:#22577A;
+    --fire-wash:rgba(255,122,46,.15); --moon-wash:rgba(143,211,255,.12); --gold-wash:rgba(255,209,102,.13);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--void);
+    background-image:radial-gradient(120% 60% at 50% 0%, rgba(143,211,255,.14) 0%, transparent 62%),
+      radial-gradient(90% 45% at 12% 100%, rgba(255,122,46,.10) 0%, transparent 60%);
+    background-attachment:fixed;color:var(--text);
+    font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.4;
+    padding:calc(14px + var(--sat)) 12px calc(150px + var(--sab));-webkit-text-size-adjust:100%;overflow-x:hidden;
+  }
+  body.nobar{padding-bottom:calc(24px + var(--sab))}
+  .wrap{max-width:540px;margin:0 auto}
+  button{font-family:inherit}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:11px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+  h1{font-weight:900;font-size:21px;letter-spacing:-.025em;margin:0;line-height:1;text-transform:uppercase;font-style:italic}
+  h1 span{color:var(--moon);text-shadow:0 0 14px rgba(143,211,255,.5),2px 2px 0 var(--fire)}
+  .who{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);text-align:right;line-height:1.35}
+  .who em{color:var(--fire-hi);font-style:normal}
+  .block{border:1px solid var(--line);border-radius:7px;background:var(--panel);margin-bottom:14px;overflow:hidden}
+  .block>h2{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--moon-hi);margin:0;padding:9px 12px;background:var(--panel-2);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .h2-side{color:var(--dim);letter-spacing:.1em}
+  .pad{padding:12px}
+  .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:14px}
+  .tabs button{appearance:none;min-height:46px;background:var(--panel);color:var(--dim);border:1px solid var(--line);border-radius:7px;cursor:pointer;font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+  .tabs button[aria-selected=true]{background:var(--moon);border-color:var(--moon);color:#06152A;box-shadow:0 0 16px rgba(143,211,255,.35)}
+  /* economy */
+  .econ{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:12px}
+  .slot{border:1px solid var(--line);border-radius:6px;background:var(--void);padding:9px 6px;text-align:center;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+  .slot .box{width:22px;height:22px;border:1px solid var(--line);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:14px;color:transparent;font-weight:700}
+  .slot .nm{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+  .slot.used{border-color:var(--fire);background:var(--fire-wash)}.slot.used .box{background:var(--fire);border-color:var(--fire);color:#1F0A00}.slot.used .nm{color:var(--text)}
+  .slot.over{border-color:var(--gold)}.slot.over .box{background:var(--gold);border-color:var(--gold);color:#241F00}
+  .slot.tap{cursor:pointer}
+  .econ-note{padding:0 12px 12px;font-family:"IBM Plex Mono",monospace;font-size:12.5px;line-height:1.6;color:var(--dim)}
+  .econ-note b{color:var(--gold-hi);font-weight:600}
+  .focus{display:flex;align-items:center;gap:9px;padding:12px;border-top:1px solid var(--line-soft)}
+  .focus .nm{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex:1;line-height:1.35}
+  .focus .nm b{display:block;font-size:13px;letter-spacing:.04em;color:var(--moon);font-weight:600;margin-top:2px}
+  .focus.over .nm b{color:var(--gold-hi)}.focus.drained .nm b{color:var(--dim)}
+  .pips{display:flex;gap:7px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .pip{width:16px;height:16px;border-radius:50%;border:1px solid var(--moon);background:var(--moon);box-shadow:0 0 8px rgba(143,211,255,.45)}
+  .pip.out{background:transparent;border-color:var(--line);box-shadow:none}
+  .fp-bar{display:flex;align-items:center;gap:8px;padding:0 12px 11px}
+  .sq{appearance:none;min-width:40px;height:36px;flex:none;border-radius:6px;border:1px solid var(--line);background:var(--void);color:var(--mute);font-size:16px;line-height:1;cursor:pointer;padding:0 8px;font-family:"IBM Plex Mono",monospace}
+  .sq:active{border-color:var(--moon);color:var(--moon)}
+  .fp-note{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.05em;color:var(--dimmer);flex:1;line-height:1.4}
+  .rests{display:flex;gap:7px;padding:0 12px 12px}
+  .btn{appearance:none;flex:1;border:1px solid var(--line);border-radius:6px;background:var(--void);color:var(--mute);font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.11em;text-transform:uppercase;padding:11px 6px;cursor:pointer;min-height:40px}
+  .btn.on{border-color:var(--moon);color:var(--moon);background:var(--moon-wash)}
+  .btn.hot{border-color:var(--fire);color:var(--fire-hi);background:var(--fire-wash)}
+  .btn.arm{border-color:var(--gold);color:var(--gold)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .row2{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .charge-row{display:flex;align-items:center;gap:9px;padding:11px 12px;border-top:1px solid var(--line-soft);flex-wrap:wrap}
+  .charge-row .cn{flex:1;font-size:13px;line-height:1.3;min-width:150px}
+  .charge-row .cn b{font-weight:600;display:block}
+  .charge-row .cn small{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.04em;color:var(--dim);display:block;margin-top:3px}
+  .uses{display:flex;gap:6px;flex:none}
+  .uses span{width:22px;height:22px;border-radius:5px;border:1px solid var(--fire);background:var(--fire);box-shadow:0 0 8px rgba(255,122,46,.4)}
+  .uses span.spent{background:transparent;border-color:var(--line);box-shadow:none}
+  .eff{padding:12px;border-top:1px solid var(--line-soft)}
+  .eff-top{display:flex;align-items:flex-start;gap:10px}
+  .eff-name{flex:1;line-height:1.3}.eff-name b{font-size:14px;font-weight:600;display:block}
+  .eff-name small{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.05em;color:var(--dim);display:block;margin-top:3px;line-height:1.5}
+  .eff-name small b{display:inline;font-size:inherit;color:var(--mute)}
+  .sw{width:47px;height:27px;border-radius:14px;border:1px solid var(--line);background:var(--void);position:relative;flex:none;cursor:pointer;padding:0;appearance:none;transition:background .15s,border-color .15s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:var(--dim);transition:transform .15s,background .15s}
+  .sw[aria-pressed=true]{background:var(--moon-wash);border-color:var(--moon)}
+  .sw[aria-pressed=true]::after{transform:translateX(20px);background:var(--moon)}
+  .now{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-top:1px solid var(--line)}
+  .now>div{background:var(--panel-2);padding:10px 12px}
+  .now .k{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);display:block}
+  .now .v{font-size:16px;font-weight:700;display:block;margin-top:3px}.now .v em{color:var(--gold);font-style:normal}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  /* hp */
+  .hp{display:flex;align-items:center;gap:12px;padding:12px}
+  .hp .big{font-weight:900;font-style:italic;font-size:44px;line-height:1;letter-spacing:-.03em}
+  .hp .big small{font-size:16px;color:var(--dim);font-style:normal;font-weight:600;letter-spacing:0}
+  .hp .big.low{color:var(--fire)}
+  .hp{flex-direction:column;align-items:flex-start;gap:6px}
+  .hp .big .t{color:var(--moon);text-shadow:0 0 16px rgba(143,211,255,.45)}
+  .hp .big .t::before{content:"+";font-size:.7em;vertical-align:.12em;margin:0 2px 0 6px}
+  .hpcap{font-size:14px;color:var(--dim);line-height:1.45}.hpcap b{color:var(--moon);font-weight:700}
+  .hpbtns{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 12px 12px}
+  .hpopen{appearance:none;min-height:52px;border-radius:8px;border:1px solid var(--line);background:var(--void);color:var(--text);font:700 16px "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer}
+  .hpopen.dmg{border-color:var(--fire-dim);color:var(--fire-hi)}.hpopen.heal{border-color:var(--moon-dim);color:var(--moon-hi)}
+  .hpopen[aria-expanded=true].dmg{background:var(--fire);color:#1F0A00;border-color:var(--fire)}
+  .hpopen[aria-expanded=true].heal{background:var(--moon);color:#06152A;border-color:var(--moon)}
+  .pad2{padding:0 12px 12px}
+  .amt{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:8px;background:var(--void);padding:10px 14px}
+  .amt .n{font-weight:900;font-style:italic;font-size:44px;line-height:1;font-family:"Archivo",sans-serif}
+  .amt .n.empty{color:var(--line)}
+  .amt .w{font-size:14px;color:var(--mute);text-align:right;line-height:1.45}.amt .w b{color:var(--text)}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .keys button{appearance:none;height:52px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font:800 22px "Archivo",sans-serif;cursor:pointer}
+  .keys button:active{transform:scale(.96)}
+  .keys .k-del{font-size:18px;color:var(--mute)}
+  .applyrow{display:grid;grid-template-columns:1fr 2fr;gap:7px;margin-top:8px}
+  .applyrow .go{appearance:none;min-height:52px;border-radius:8px;border:0;font:700 16px "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer}
+  .applyrow .go.dmg{background:var(--fire);color:#1F0A00}.applyrow .go.heal{background:var(--moon);color:#06152A}
+  .applyrow .go:disabled{opacity:.35}
+  .uses button{appearance:none;width:30px;height:30px;border-radius:6px;border:1px solid var(--fire);background:var(--fire);box-shadow:0 0 8px rgba(255,122,46,.4);cursor:pointer;padding:0}
+  .uses button.spent{background:transparent;border-color:var(--line);box-shadow:none}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 12px 12px}
+  .steps .sq{width:100%}
+  .steps .dmg{border-color:var(--fire-dim);color:var(--fire-hi)}
+  .steps .heal{border-color:var(--moon-dim);color:var(--moon-hi)}
+  /* cards */
+  .card-top{padding:12px;border-bottom:1px solid var(--line-soft);background:var(--panel-2)}
+  .card-top .line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .idx{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--moon-hi)}
+  .idx .advtag{color:var(--gold);margin-left:7px}
+  .kill{appearance:none;border:1px solid var(--line);background:var(--void);color:var(--dim);width:30px;height:30px;border-radius:6px;font-size:16px;line-height:1;cursor:pointer;padding:0}
+  .stype{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .sbtn{appearance:none;min-height:50px;padding:7px 8px;text-align:left;cursor:pointer;background:var(--void);border:1px solid var(--line);border-radius:6px;color:var(--mute);font-family:"Archivo",sans-serif;font-size:13.5px;font-weight:600;line-height:1.15}
+  .sbtn em{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin-top:3px}
+  .sbtn.on{background:var(--fire);border-color:var(--fire);color:#1F0A00;box-shadow:0 0 14px rgba(255,122,46,.35)}.sbtn.on em{color:#5A2200}
+  .sbtn.spent{opacity:.34;cursor:not-allowed;background:transparent;border-style:dashed}
+  .stype.locked .sbtn{opacity:.45;cursor:default}.stype.locked .sbtn.on{opacity:1}
+  .pairnote{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;color:var(--dim);margin-top:7px;line-height:1.5}
+  .grab{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .grab .btn{min-height:38px}
+  .readout{padding:12px 0 8px;text-align:center}
+  .readout .n{font-weight:900;font-size:62px;line-height:.9;letter-spacing:-.035em;display:block;font-style:italic}
+  .readout.crit .n{color:var(--gold);text-shadow:0 0 22px rgba(255,209,102,.55)}
+  .readout.fumble .n{color:var(--dimmer)}
+  .readout .lab{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);margin-top:7px}
+  .readout .math{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--mute);margin-top:6px;line-height:1.5}
+  .readout .math b{color:var(--text)}
+  .facegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0}
+  .facegrid.d10{grid-template-columns:repeat(5,1fr)}
+  .face{appearance:none;padding:0;height:44px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);color:var(--mute);font-family:"Archivo",sans-serif;font-weight:800;font-size:18px;cursor:pointer;transition:transform .08s}
+  .face:active{transform:scale(.93)}
+  .face.sel{background:var(--fire-wash);border-color:var(--fire);color:var(--fire-hi);font-weight:900;box-shadow:0 0 13px rgba(255,122,46,.28)}
+  .face.sel.hot{background:var(--gold-wash);border-color:var(--gold);color:var(--gold-hi)}
+  .face.sel.cold{background:transparent;border-color:var(--dimmer);color:var(--dimmer);box-shadow:none}
+  .facegrid.ck .face.sel{background:var(--moon-wash);border-color:var(--moon);color:var(--moon-hi)}
+  .wheel-cap{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);text-align:center;margin-top:7px}
+  .wheel-cap.adv{color:var(--gold)}
+  .dcpick{display:flex;align-items:center;gap:10px;padding:11px 0 2px;margin-top:10px;border-top:1px solid var(--line-soft)}
+  .dcpick .k{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex:1}
+  .dcsel{appearance:none;-webkit-appearance:none;flex:none;min-width:98px;background:var(--panel-2);border:1px solid var(--line);border-radius:7px;color:var(--text);font-family:"Archivo",sans-serif;font-weight:800;font-size:17px;padding:9px 30px 9px 13px;cursor:pointer;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%237686B8' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;background-size:10px 6px}
+  .dcsel.live{border-color:var(--moon);color:var(--moon-hi)}
+  .dcsel option{background:var(--panel);color:var(--text)}
+  .verdict{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:4px 9px;border-radius:5px;border:1px solid transparent}
+  .verdict.hit{color:var(--moon);border-color:var(--moon-dim);background:var(--moon-wash)}
+  .verdict.miss{color:var(--dimmer);border-color:var(--line)}
+  .verdict.crit{color:var(--gold);border-color:var(--gold-dim);background:var(--gold-wash)}
+  .advbar{display:flex;align-items:center;gap:9px;margin:4px 0 6px;padding:10px 11px;border-radius:8px;border:1px solid var(--gold);background:var(--gold-wash)}
+  .advbar .at{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dim);border-radius:5px;padding:4px 8px;flex:none}
+  .advbar .ax{font-size:13.5px;line-height:1.45}.advbar .ax b{color:var(--gold-hi)}
+  .sect{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin:16px 0 7px;padding-top:11px;border-top:1px solid var(--line-soft)}
+  .sect .x2{color:var(--gold)}
+  .die-row{padding:9px 0;border-bottom:1px solid var(--line-soft)}.die-row:last-child{border-bottom:0}
+  .die-head{font-size:13px;line-height:1.25;margin-bottom:7px}.die-head b{font-weight:600;display:block}
+  .die-head small{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--dim);display:block;margin-top:2px}
+  .die-head small.tb{color:var(--gold-hi)}
+  .die-strip{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+  .die-strip+.die-strip{margin-top:6px}
+  .striptag{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding-right:3px;flex:none;width:44px}
+  .df{appearance:none;flex:1;min-width:30px;height:40px;border-radius:6px;border:1px solid var(--line);background:var(--void);color:var(--mute);font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;cursor:pointer;padding:0}
+  .df.max{border-color:var(--fire-dim);color:var(--fire-hi)}.df.one{color:var(--dimmer)}
+  .df.on{background:var(--fire);border-color:var(--fire);color:#1F0A00;box-shadow:0 0 12px rgba(255,122,46,.45)}
+  .die-strip.crit .df.on{background:var(--gold);border-color:var(--gold);color:#241F00}
+  .die-strip.re .df.on{background:var(--moon);border-color:var(--moon);color:#06152A}
+  .mods .mrow{display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:13.5px}
+  .mods .mrow:last-child{border-bottom:0}
+  .mods .mrow .name{flex:1}.mods .mrow .name small{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--dim);display:block;margin-top:2px}
+  .mods .mrow .v{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:15px;min-width:34px;text-align:right}
+  .mods .mrow.off{opacity:.38}
+  .ck{appearance:none;width:22px;height:22px;flex:none;border:1px solid var(--line);border-radius:5px;background:var(--void);cursor:pointer;position:relative;margin:0;padding:0}
+  .ck[aria-pressed=true]{background:var(--fire);border-color:var(--fire)}
+  .ck[aria-pressed=true]::after{content:"\2713";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1F0A00;font-size:13px;font-weight:700}
+  .dm{margin-top:11px;border:1px solid var(--moon-dim);border-radius:6px;background:var(--moon-wash);padding:11px 12px}
+  .dm .dt{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--moon);margin-bottom:6px}
+  .dm .dl{font-size:15px;line-height:1.45;font-weight:600}.dm .dl em{color:var(--moon-hi);font-style:normal}
+  .dm .dd{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--mute);margin-top:6px;line-height:1.5}
+  .dm.fire{border-color:var(--fire-dim);background:var(--fire-wash)}.dm.fire .dt{color:var(--fire-hi)}.dm.fire .dl em{color:var(--fire-hi)}
+  .pick{margin-top:11px;border:1px solid var(--gold-dim);border-radius:6px;overflow:hidden}
+  .pick-h{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);padding:8px 10px;background:var(--gold-wash)}
+  .pick-b{display:flex}
+  .pick-b button{appearance:none;flex:1;border:0;border-left:1px solid var(--line);background:var(--void);color:var(--dim);font-family:"IBM Plex Mono",monospace;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:11px 3px;cursor:pointer;line-height:1.4;min-height:44px}
+  .pick-b button:first-child{border-left:0}
+  .pick-b button small{display:block;font-size:11px;letter-spacing:.03em;color:var(--dimmer);margin-top:3px;text-transform:none}
+  .pick-b button.on{background:var(--gold-wash);color:var(--gold)}
+  .pick-b button:disabled{opacity:.4}
+  .note{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--gold-dim);background:var(--gold-wash);border-radius:6px;padding:9px 10px;margin-top:11px;font-size:13.5px;line-height:1.5;color:var(--mute)}
+  .note b{color:var(--text);font-weight:600}
+  .note .tag{font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:none;padding-top:2px}
+  .note.soft{border-color:var(--line);background:var(--panel-2)}.note.soft .tag{color:var(--dim)}
+  .dmg-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px -12px 0;padding:12px;border-top:1px solid var(--line);background:var(--panel-2)}
+  .dmg-bar .lab{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);line-height:1.6}
+  .dmg-bar .n{font-weight:900;font-size:32px;letter-spacing:-.025em;line-height:1;font-style:italic}
+  .dmg-bar .n.empty{color:var(--line)}
+  .card-foot{margin:0 -12px -12px;padding:12px;background:var(--panel-2);border-top:1px solid var(--line-soft)}
+  .foot-note{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim);line-height:1.6;text-align:center}
+  .addatk{appearance:none;width:100%;background:var(--fire);border:1px solid var(--fire);border-radius:7px;color:#2A0E00;font-family:"IBM Plex Mono",monospace;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:16px;cursor:pointer;margin-bottom:14px;box-shadow:0 0 18px rgba(255,122,46,.3)}
+  .card-foot .addatk{margin-bottom:0}
+  .empty-strikes{border:1px dashed var(--line);border-radius:10px;padding:22px 16px;text-align:center;margin-bottom:14px;background:var(--panel)}
+  .empty-strikes b{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+  .empty-strikes span{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--dim);line-height:1.6;display:block}
+  .empty-strikes em{color:var(--fire-hi);font-style:normal}
+  .tgt{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line-soft)}
+  .tgt span{flex:1;font-size:13.5px}.tgt .btn{flex:none;min-width:84px}
+  /* defl */
+  .defl-out{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--void);padding:12px;text-align:center}
+  .defl-out .n{font-weight:900;font-size:40px;line-height:1;display:block}
+  .defl-out .n.zero{color:var(--moon);text-shadow:0 0 16px rgba(143,211,255,.5)}.defl-out .n.empty{color:var(--line)}
+  .defl-out .cap{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--dim);margin-top:7px}
+  .defl-out .sub{font-size:13.5px;color:var(--mute);margin-top:7px;line-height:1.55}.defl-out .sub b{color:var(--text)}
+  .numin{width:100%;background:var(--void);border:1px solid var(--line);border-radius:6px;color:var(--text);font-family:"IBM Plex Mono",monospace;font-size:18px;text-align:center;padding:9px 2px;-moz-appearance:textfield}
+  .numin::-webkit-outer-spin-button,.numin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .lbl{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dim);display:block;margin:0 0 5px}
+  /* readout + history */
+  .ro{border:1px solid var(--line);border-radius:6px;margin-bottom:8px;overflow:hidden}
+  .ro-head{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--panel-2);font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase}
+  .ro-head .n{color:var(--moon-hi);font-weight:600;flex:none}.ro-head .t{color:var(--dim);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ro-head .v{font-weight:600;flex:none}.ro-head .v.hit{color:var(--moon)}.ro-head .v.miss{color:var(--dimmer)}.ro-head .v.crit{color:var(--gold)}
+  .ro-body{display:flex}.ro-lines{flex:1;padding:8px 10px;font-size:13.5px;line-height:1.55;color:var(--mute)}.ro-lines b{color:var(--text)}
+  .ro-total{width:66px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;border-left:1px solid var(--line);background:var(--void);font-style:italic}
+  .ro-total.none{color:var(--line)}
+  .ro-sum{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--dim);line-height:1.7;padding:9px 12px 12px}.ro-sum b{color:var(--text)}
+  .ro-sum .big{font-family:"Archivo",sans-serif;font-weight:900;font-size:25px;color:var(--fire-hi);font-style:italic}
+  .ht{border:1px solid var(--line);border-radius:6px;margin:0 12px 7px;overflow:hidden}
+  .ht-head{display:flex;gap:8px;padding:6px 10px;background:var(--panel-2);font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase}
+  .ht-head .n{color:var(--moon-hi);font-weight:600}.ht-head .tm{color:var(--dimmer);flex:1}.ht-head .tot{font-weight:600;font-size:13.5px}
+  .ht-line{padding:7px 10px;font-size:13px;line-height:1.6;color:var(--dim)}
+  .hist-empty{font-family:"IBM Plex Mono",monospace;font-size:12.5px;color:var(--dimmer);padding:14px 12px;text-align:center}
+  .h2-btns{display:flex;gap:7px;padding:10px 12px}
+  /* bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(7,11,28,.97);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 12px calc(10px + var(--sab))}
+  .bar-in{max-width:540px;margin:0 auto}
+  .bar-top{display:flex;align-items:center;gap:11px;margin-bottom:9px}
+  .bar .lab{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex:1;line-height:1.5}
+  .bar .lab small{display:block;color:var(--mute);letter-spacing:.03em;font-size:12.5px;margin-top:2px}
+  .bar .n{font-weight:900;font-size:38px;line-height:1;color:var(--fire);font-style:italic;text-shadow:0 0 18px rgba(255,122,46,.4)}
+  .bar-btns{display:flex;gap:7px}
+  .bar-btns .btn.go{background:var(--fire);border-color:var(--fire);color:#1F0A00;font-weight:600}
+  .bar-btns .btn.go:disabled{background:transparent;color:var(--dimmer);border-color:var(--line)}
+  .combat{display:flex;gap:7px;flex:none}
+  .combat .st{border:1px solid var(--line);border-radius:6px;padding:5px 9px;text-align:center;min-width:52px}
+  .combat .st i{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--dimmer);font-style:normal;display:block}
+  .combat .st b{font-size:14px;display:block;margin-top:1px}.combat .st.best b{color:var(--moon)}
+  /* checks */
+  .sect2{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--gold);padding-bottom:6px;margin:16px 0 9px;border-bottom:1px solid var(--gold-dim)}
+  .sect2:first-child{margin-top:0}
+  .chkgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .chk{appearance:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:46px;padding:8px 10px;text-align:left;background:var(--void);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+  .chk .nm{font-size:14px;font-weight:600;color:var(--text);line-height:1.12}
+  .chk .nm em{display:block;font-style:normal;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin-top:2px}
+  .chk .mv{flex:none;font-family:"IBM Plex Mono",monospace;font-size:16px;font-weight:600;color:var(--mute)}
+  .chk.prof{border-color:var(--fire-dim)}.chk.prof .mv{color:var(--fire-hi)}
+  .chk.on{background:var(--moon);border-color:var(--moon)}.chk.on .nm,.chk.on .mv{color:#06152A}.chk.on .nm em{color:#22577A}
+  .fx{display:flex;align-items:center;gap:9px;padding:8px 11px;margin-bottom:6px;border:1px solid var(--line-soft);border-radius:6px;background:var(--panel-2);font-family:"IBM Plex Mono",monospace}
+  .fx .t{flex:1;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}.fx .v{font-size:18px;font-weight:600;min-width:42px;text-align:right}
+  .fx.sum{border-color:var(--moon-dim);background:var(--moon-wash)}.fx.sum .t,.fx.sum .v{color:var(--moon)}
+  .fx.none{border-style:dashed}.fx.none .t{color:var(--dimmer)}
+  /* kit */
+  .kit-group{font-family:"IBM Plex Mono",monospace;font-size:12.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--fire-hi);margin:20px 0 8px}
+  .kit-group:first-child{margin-top:0}
+  .lvl{font-family:"IBM Plex Mono",monospace;font-size:11.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 6px}
+  details.feat{border:1px solid var(--line);border-radius:7px;background:var(--panel);margin-bottom:8px;overflow:hidden}
+  details.feat>summary{list-style:none;cursor:pointer;padding:11px 12px;display:flex;align-items:center;gap:10px;min-height:48px}
+  details.feat>summary::-webkit-details-marker{display:none}
+  details.feat>summary b{flex:1;font-size:14.5px;font-weight:700}
+  details.feat>summary .src{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);text-align:right}
+  details.feat>summary::after{content:"+";font-family:"IBM Plex Mono",monospace;color:var(--dim);font-size:16px;flex:none}
+  details.feat[open]>summary::after{content:"\2212"}
+  details.feat[open]>summary{border-bottom:1px solid var(--line-soft);background:var(--panel-2)}
+  .ftxt{padding:10px 12px 12px;font-size:14px;line-height:1.55;color:var(--text)}
+  .ftxt p{margin:0 0 8px}.ftxt p:last-child{margin-bottom:0}
+  .ftxt i{font-style:italic;font-weight:700}
+  .ftxt ul{margin:0 0 8px;padding-left:18px}.ftxt li{margin-bottom:4px}
+  .ftxt mark{background:var(--gold-wash);color:var(--gold-hi);border:1px solid var(--gold-dim);border-radius:4px;padding:0 4px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 12px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:4px;padding:3px 7px;color:var(--mute)}
+  .chip.fp{border-color:var(--moon-dim);color:var(--moon)}.chip.ba{border-color:var(--fire-dim);color:var(--fire-hi)}.chip.rx{border-color:var(--gold-dim);color:var(--gold)}
+  .yours{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--moon);padding:8px 12px;border-top:1px solid var(--line-soft);line-height:1.5}
+  .legal{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--dimmer);line-height:1.6;margin-top:14px}
+  /* ===== readable type: labels and helper text in sentence case, a legible face, no wide tracking ===== */
+  body{font-family:"Atkinson Hyperlegible","Archivo",-apple-system,system-ui,sans-serif;font-size:16px}
+  .block>h2,.idx,.slot .nm,.econ-note,.focus .nm,.fp-note,.btn,.charge-row .cn small,.eff-name small,.now .k,.sbtn em,.pairnote,
+  .readout .lab,.readout .math,.wheel-cap,.dcpick .k,.verdict,.advbar .at,.sect,.die-head small,.striptag,.mods .mrow .name small,
+  .mods .mrow .v,.dm .dt,.dm .dd,.pick-h,.pick-b button,.note .tag,.dmg-bar .lab,.foot-note,.addatk,.empty-strikes span,.lbl,
+  .ro-head,.ro-sum,.ht-head,.ht-line,.hist-empty,.bar .lab,.combat .st i,.sect2,.chk .nm em,.chk .mv,.fx,.fx .t,.kit-group,.lvl,
+  details.feat>summary .src,.chip,.yours,.legal,.tabs button,.who,.defl-out .cap,.sq,.numin{
+    font-family:"Atkinson Hyperlegible",-apple-system,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+  .block>h2{font-size:15px;font-weight:700;color:var(--moon-hi)}.h2-side{font-weight:400;font-size:13.5px;letter-spacing:0;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+  .tabs button{font-size:14px;font-weight:700;padding:0 2px}
+  .who{font-size:13px}
+  .idx{font-size:14px;font-weight:700}
+  .sbtn{font-size:15px}.sbtn em{font-size:13px;font-weight:400;color:var(--dim)}.sbtn.on em{color:#5A2200}
+  .sbtn em::first-letter,.charge-row .cn small::first-letter,.eff-name small::first-letter,.pairnote::first-letter{text-transform:uppercase}
+  .slot .nm{font-size:13.5px;font-weight:700}
+  .econ-note,.pairnote,.fp-note,.foot-note,.empty-strikes span,.hist-empty,.ht-line{font-size:14px;line-height:1.5}
+  .focus .nm{font-size:13.5px}.focus .nm b{font-size:16px}
+  .btn{font-size:14px;font-weight:700}
+  .charge-row .cn{font-size:15px}.charge-row .cn small,.eff-name small{font-size:13.5px;line-height:1.45}.eff-name b{font-size:16px}
+  .now .k{font-size:13px}.now .v{font-size:17px}
+  .readout .lab,.wheel-cap,.dcpick .k{font-size:13.5px}.readout .math{font-size:14px}
+  .verdict{font-size:13px;font-weight:700}
+  .advbar .at{font-size:13px}.advbar .ax{font-size:14px}
+  .sect,.sect2{font-size:13.5px;font-weight:700}
+  .die-head{font-size:15px}.die-head small{font-size:13.5px;line-height:1.45}.striptag{font-size:12.5px;width:52px}
+  .mods .mrow{font-size:15px}.mods .mrow .name small{font-size:13px}.mods .mrow .v{font-size:16px}
+  .dm .dt,.pick-h{font-size:13.5px;font-weight:700}.dm .dl{font-size:16px}.dm .dd{font-size:14px;line-height:1.55}
+  .pick-b button{font-size:14px;font-weight:700}.pick-b button small{font-size:12.5px;font-weight:400}
+  .note{font-size:14px}.note .tag{font-size:13px}
+  .dmg-bar .lab{font-size:13.5px}
+  .addatk{font-size:15px;font-weight:700}
+  .lbl{font-size:13px}
+  .ro-head{font-size:13px}.ro-lines{font-size:14px}.ro-sum{font-size:14px}
+  .bar .lab{font-size:13px}.bar .lab small{font-size:13.5px}.combat .st i{font-size:12px}
+  .chk .nm{font-size:15px}.chk .nm em{font-size:12.5px;font-weight:400}
+  .fx .t{font-size:14px}
+  .kit-group{font-size:15px;font-weight:700}.lvl{font-size:14px;font-weight:700}
+  details.feat>summary .src{font-size:12.5px}.chip{font-size:12.5px}.yours{font-size:14px}.legal{font-size:12.5px}
+  .ftxt{font-size:15.5px}
+  .kitbox{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:12px 14px;font-size:15.5px;line-height:1.55;margin-bottom:8px}
+  .kitbox p{margin:0 0 9px}.kitbox p:last-child{margin-bottom:0}.kitbox i{font-style:italic;font-weight:700}
+  .kitbox .sub{margin:0 0 9px 14px;padding-left:10px;border-left:2px solid var(--line)}
+  .kitbox .src{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+  .brewopt{appearance:none;display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;background:var(--void);color:var(--text);padding:11px 12px;margin-top:7px;cursor:pointer;font-family:inherit}
+  .brewopt b{font-size:16px;display:block}.brewopt span{font-size:14px;color:var(--mute);display:block;margin-top:3px;line-height:1.45}
+  .brewopt.on{border-color:var(--moon);background:var(--moon-wash)}.brewopt.on.cd{border-color:var(--fire);background:var(--fire-wash)}
+  .brewopt.on b::after{content:" · drinking";font-weight:400;font-size:13.5px;color:var(--moon)}
+  .brewopt.on.cd b::after{color:var(--fire-hi)}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .choices .btn{min-height:46px;text-align:left;padding:8px 10px}
+  .choices .btn small{display:block;font-weight:400;font-size:12.5px;color:var(--dim);margin-top:2px}
+  details.sit>summary b{font-size:18px}
+  details.sit>summary{min-height:58px}
+  .steps-list{margin:0 0 10px;padding-left:22px}.steps-list>li{margin-bottom:10px}.steps-list>li::marker{color:var(--fire-hi);font-weight:700}
+  .steps-list ul,.ftxt ul{margin:6px 0 0;padding-left:18px}.steps-list ul li{margin-bottom:4px;color:var(--mute)}
+  .mini{font-size:14.5px;line-height:1.5;color:var(--mute);border-top:1px solid var(--line-soft);padding-top:9px;margin-top:9px}.mini b{color:var(--text)}
+  .sit-t{width:100%;border-collapse:collapse;font-size:14.5px}.sit-t td,.sit-t th{padding:6px 4px;border-bottom:1px solid var(--line-soft);text-align:left;vertical-align:top}
+  .sit-t td:last-child,.sit-t th:last-child{text-align:right;color:var(--moon-hi);font-weight:700}
+  .sit-t th{font-size:13px;color:var(--dim);font-weight:700}
+  .ftxt>p>b{color:var(--fire-hi)}
+  [hidden]{display:none!important}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  :focus-visible{outline:2px solid var(--moon);outline-offset:2px}
+  @media (min-width:560px){body{padding-left:20px;padding-right:20px}h1{font-size:25px}.readout .n{font-size:74px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Moonie <span>Wettnoze</span></h1>
+    <div class="who">Worgen · Monk 6<br><em>Warrior of the Mystic Brews</em></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="roll" aria-selected="true">Strikes</button>
+    <button type="button" role="tab" data-tab="checks" aria-selected="false">Checks</button>
+    <button type="button" role="tab" data-tab="kit" aria-selected="false">Your kit</button>
+    <button type="button" role="tab" data-tab="sit" aria-selected="false">Situations</button>
+  </div>
+
+  <div id="paneRoll">
+    <button id="addAttack" class="addatk" type="button">+ Add a strike</button>
+    <div id="attacks"></div>
+    <div id="noStrikes" class="empty-strikes">
+      <b>No strike on the table.</b>
+      <span>Tap <em>+ Add a strike</em>, then pick what you're doing with your action, your bonus action or your reaction.</span>
+    </div>
+
+    <div class="block">
+      <h2>Today's Mystic Brew <span class="h2-side" id="brewSide"></span></h2>
+      <div class="pad" id="brewBox" style="padding-top:5px"></div>
+    </div>
+
+    <div class="block">
+      <h2>Hit points <span class="h2-side" id="hpSide">AC 17</span></h2>
+      <div class="hp"><div class="big" id="hpBig"></div><div class="hpcap" id="hpCap"></div></div>
+      <div class="hpbtns"><button type="button" class="hpopen dmg" id="openDmg" aria-expanded="false">Take damage</button><button type="button" class="hpopen heal" id="openHeal" aria-expanded="false">Heal</button></div>
+      <div class="pad2" id="hpPanel" hidden></div>
+    </div>
+
+    <div class="block">
+      <h2>Action economy</h2>
+      <div class="econ" id="econ">
+        <div class="slot" data-k="action"><span class="box">&#10003;</span><span class="nm">Action</span></div>
+        <div class="slot" data-k="bonus"><span class="box">&#10003;</span><span class="nm">Bonus</span></div>
+        <div class="slot tap" data-k="reaction" role="button" tabindex="0"><span class="box">&#10003;</span><span class="nm">Reaction</span></div>
+      </div>
+      <div class="econ-note" id="econNote"></div>
+      <div class="focus" id="focusRow"><span class="nm">Focus points<b id="focusCount">6 of 6 left</b></span><span class="pips" id="pips"></span></div>
+      <div class="fp-bar"><button type="button" class="sq" id="fpMinus" aria-label="Give back a focus point">&minus;</button><button type="button" class="sq" id="fpPlus" aria-label="Spend a focus point">+</button><span class="fp-note" id="fpNote"></span></div>
+      <div class="rests"><button type="button" class="btn" id="shortRest">Short rest</button><button type="button" class="btn" id="longRest">Long rest</button></div>
+      <div class="charge-row" id="umRow"></div>
+      <div class="charge-row">
+        <span class="cn"><b>Slow Fall</b><small>reaction when you fall · reduce the damage by 30</small></span>
+      </div>
+    </div>
+
+    <div class="block">
+      <h2>Moonie right now</h2>
+      <div class="eff" style="border-top:0" id="dfBox"></div>
+      <div class="eff" id="clawBox"></div>
+      <div class="eff">
+        <div class="eff-top"><span class="eff-name"><b>Cloak of Displacement</b><small>attacks against you have <b>Disadvantage</b>. Taking damage turns it off until the start of your next turn; off while your Speed is 0. Dodge adds nothing while it's on.</small></span>
+          <button class="sw" type="button" id="swCloak" aria-label="Cloak working"></button></div>
+      </div>
+      <div class="eff">
+        <div class="eff-top"><span class="eff-name"><b>Target still Stunned</b><small>a Stunning Strike from your last turn lasts until the start of your next turn — carry it here so strike 1 gets <b>Advantage</b>. It ends as this turn starts in most cases; switch it off when it does.</small></span>
+          <button class="sw" type="button" id="swStun" aria-label="Target stunned from last turn"></button></div>
+      </div>
+      <div class="now" id="nowGrid"></div>
+    </div>
+
+    <div class="block">
+      <h2>Reactions <span class="h2-side">one per round</span></h2>
+      <div class="pad">
+        <div class="sect" style="margin-top:0;padding-top:0;border-top:0">A melee attack misses you</div>
+        <div class="dm fire" style="margin-top:0"><div class="dt">Redirect Attack · Tipsy Sway · 1 focus</div>
+          <div class="dl">The attack <em>hits</em> one creature you choose within 5 ft that you can see — <em>not the attacker</em>.</div>
+          <div class="dd">No reroll: it simply hits. An ally counts, so choose carefully. The cloak's Disadvantage gives you more of these.</div></div>
+        <div class="row2"><button class="btn hot" type="button" id="useRedirect">Use Redirect Attack</button></div>
+
+        <div class="sect">An attack hits you · Deflect Attacks</div>
+        <div style="display:flex;gap:9px;align-items:flex-end">
+          <span style="flex:1"><label class="lbl" for="dIn">Damage coming in</label><input class="numin" type="number" id="dIn" min="0" inputmode="numeric" placeholder="–"></span>
+          <span style="flex:1"><span class="lbl">Bludgeoning, piercing or slashing?</span><div class="pick-b" style="border:1px solid var(--line);border-radius:6px;overflow:hidden"><button type="button" id="bpsYes" class="on">Yes</button><button type="button" id="bpsNo">No</button></div></span>
+        </div>
+        <span class="lbl" style="margin-top:10px">Your d10 — tap the face</span>
+        <div class="facegrid d10" id="d10"></div>
+        <div class="defl-out"><span class="n empty" id="dOut">–</span><div class="cap" id="dCap">Damage you still take</div><div class="sub" id="dSub"></div></div>
+        <div class="row2"><button class="btn" type="button" id="dApply">Apply to HP</button><button class="btn" type="button" id="dClear">Clear</button></div>
+
+        <div class="sect">Something else</div>
+        <div class="dd" style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--mute);line-height:1.6">
+          <b style="color:var(--text)">Reactive Movement</b> (beast form): a creature ends its turn within 5 ft — move up to 10 ft without provoking.<br>
+          <b style="color:var(--text)">Opportunity Attack</b>: add a strike and pick "Opportunity attack".</div>
+        <div class="row2"><button class="btn" type="button" id="useMove">Used Reactive Movement</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="paneChecks" hidden>
+    <div class="block"><h2>What are you rolling? <span class="h2-side" id="ckPicked">nothing picked</span></h2>
+      <div class="pad">
+        <div class="sect2">Saving throws</div><div class="chkgrid" id="grpSaves"></div>
+        <div class="sect2">Ability checks</div><div class="chkgrid" id="grpAbil"></div>
+        <div class="sect2">Skills</div><div class="chkgrid" id="grpSkills"></div>
+        <div class="sect2">Tools</div><div class="chkgrid" id="grpTools"></div>
+      </div></div>
+    <div class="block"><h2>The roll</h2>
+      <div class="pad">
+        <div class="readout"><span class="n" id="ckTotal" style="color:var(--line)">–</span><div class="lab" id="ckLab">Total</div><div class="math" id="ckMath">Pick a check above, then the d20 face you rolled</div></div>
+        <div class="facegrid ck" id="ckD20"></div>
+        <div class="wheel-cap">tap the number you rolled</div>
+        <div class="dcpick"><span class="k">DC the DM called</span><span class="verdict" id="ckVerdict"></span><select class="dcsel" id="ckDC" aria-label="DC"></select></div>
+        <div class="sect">The formula</div><div id="ckFormula"></div>
+        <div class="note soft"><span class="tag">Rule</span><span>A natural 20 is only automatic on an <b>attack roll</b>. On a check or a save it's just a 20 — add the modifier and compare to the DC. Same for a natural 1.</span></div>
+      </div></div>
+  </div>
+
+  <div id="paneKit" hidden>
+<div class="note soft" style="margin-top:0;margin-bottom:14px"><span class="tag">Source</span><span>Rules text is quoted word for word from your <b>D&amp;D Beyond character export</b>, the <b>Warrior of the Mystic Brews book pages</b> you shared, and the <b>SRD 5.2</b>, except the Eldritch Claw Tattoo, which is a summary. Numbers in <mark style="background:var(--gold-wash);color:var(--gold-hi);border:1px solid var(--gold-dim);border-radius:4px;padding:0 4px">gold</mark> are D&amp;D Beyond's calculated values, updated for DEX 18. Tap a feature to open it.</span></div>
+
+<div class="kit-group">Items</div>
+
+<details class="feat"><summary><b>Eldritch Claw Tattoo</b><span class="src">Tasha's · uncommon<br>attunement</span></summary>
+<div class="ftxt">
+<p><b>Summary, not the book text.</b> Your export doesn't include item descriptions, and this tattoo isn't in the free rules, so this is in our words. Paste the D&amp;D Beyond text and it can go in word for word.</p>
+<ul>
+<li>Your Unarmed Strikes are magical and get <b>+1 to attack and damage rolls</b>.</li>
+<li>Once per dawn, as a <b>Bonus Action</b>, you empower it for <b>1 minute</b>: your melee attacks can reach targets up to <b>15 feet</b> away, and they deal an extra <b>1d6 Force</b> damage on a hit.</li>
+</ul></div>
+<div class="chips"><span class="chip ba">Bonus Action</span><span class="chip">1 / dawn</span><span class="chip">1 minute</span></div>
+<div class="yours">In the app: always included in +8 / 1d8+5. "Activate" adds the d6 row to every strike.</div></details>
+
+<details class="feat"><summary><b>Cloak of Displacement</b><span class="src">SRD 5.2 · rare<br>attunement</span></summary>
+<div class="ftxt">
+<p><i>Wondrous Item, Rare (Requires Attunement)</i></p>
+<p>While you wear this cloak, it magically projects an illusion that makes you appear to be standing in a place near your actual location, causing any creature to have Disadvantage on attack rolls against you. If you take damage, the property ceases to function until the start of your next turn. This property is suppressed while your Speed is 0.</p></div>
+<div class="yours">In the app: the cloak switch turns off when you take damage and comes back on when you commit the turn.</div></details>
+
+<div class="kit-group">Species · Worgen</div>
+<div class="kitbox">
+<div class="src">World of Warcraft, p. 93</div>
+<p><i>Creature Type.</i> You are a Humanoid.</p>
+<p><i>Size.</i> Your size is Medium.</p>
+<p><i>Speed.</i> You have a Speed of 30 feet.</p>
+<p><i>Darkflight.</i> As a Bonus Action, you can shape-shift. This transformation lasts for 1 minute or until you revert to your normal appearance as a Bonus Action. When you enter your bestial form, you gain 6 Temporary Hit Points. You can enter this form 3 times, and you regain all expended uses when you finish a Long Rest.</p>
+<p>In your bestial form, you gain the following benefits:</p>
+<div class="sub">
+<p><i>Increased Speed.</i> Your Speed increases by 10 feet.</p>
+<p><i>Reactive Movement.</i> You can take a Reaction to move up to 10 feet when a creature ends its turn within 5 feet of you. This reactive movement doesn't provoke Opportunity Attacks.</p>
+<p><i>Necrotic Resistance.</i> You have Resistance to Necrotic damage.</p>
+</div>
+<p><i>Darkvision.</i> You have Darkvision with a range of 60 feet.</p>
+<p><i>Instinctual Shift.</i> When you roll Initiative while you have one or more uses of your Darkflight species trait remaining, you can immediately use that trait to shape-shift (no action required).</p>
+</div>
+
+<div class="kit-group">Background · Sailor</div>
+
+<details class="feat"><summary><b>Sailor Ability Score Improvements</b><span class="src">PHB 2024 p. 183</span></summary><div class="ftxt"><p>Increase two scores (+2 / +1)</p></div>
+<div class="yours">Yours: +2 Dexterity, +1 Wisdom.</div></details>
+<details class="feat"><summary><b>Tavern Brawler</b><span class="src">Origin feat<br>PHB 2024 p. 202</span></summary>
+<div class="ftxt">
+<p><i>Enhanced Unarmed Strike.</i> When you hit with your Unarmed Strike and deal damage, you can deal <mark>1d4-1</mark> Bludgeoning damage instead of the normal damage of an Unarmed Strike.</p>
+<p><i>Damage Rerolls.</i> Whenever you roll a damage die for your Unarmed Strike, you can reroll the die if it rolls a 1, and you must use the new roll.</p>
+<p><i>Improvised Weaponry.</i> You have proficiency with improvised weapons.</p>
+<p><i>Push.</i> When you hit a creature with an Unarmed Strike, you can deal damage to the target and also push it 5 ft. away from you. You can use this benefit only once per turn.</p></div>
+<div class="yours">In the app: tap a 1 on any damage die and a reroll row opens. If the reroll is also a 1, Clean Hits counts it as 2.</div></details>
+
+<div class="kit-group">Class · Monk, by level</div>
+
+<div class="lvl">Level 1</div>
+<details class="feat"><summary><b>Martial Arts</b><span class="src">Monk 1</span></summary>
+<div class="ftxt">
+<p>You gain the following benefits when unarmed or wielding only Monk weapons, provided you aren't wearing armor or wielding a Shield.</p>
+<ul><li>You can make an Unarmed Strike as a Bonus Action.</li>
+<li>You can roll 1d8 in place of the normal damage from your Unarmed Strikes or Monk weapons.</li>
+<li>You can use Dex. instead of Str. for the attack and damage rolls of your Unarmed Strikes and Monk Weapons. In addition, when you use the Grapple or Shove option of your Unarmed Strike, you can use Dex. instead of Str. to determine the save DC.</li></ul></div>
+<div class="chips"><span class="chip ba">Bonus Action: Unarmed Strike</span></div></details>
+<details class="feat"><summary><b>Unarmored Defense</b><span class="src">Monk 1</span></summary><div class="ftxt"><p>While you aren't wearing armor or wielding a Shield, your base AC equals <mark>17</mark>.</p></div></details>
+
+<div class="lvl">Level 2</div>
+<details class="feat"><summary><b>Monk's Focus</b><span class="src">Monk 2</span></summary>
+<div class="ftxt">
+<p>Your focus and martial training allows you to harness a well of energy within yourself called Focus Points. You have 6 Focus Points and regain all expended points after you finish a Short or Long Rest.</p>
+<p>You can expend these points to enhance or fuel certain Monk features. You start knowing three such features:</p>
+<p><i>Flurry of Blows.</i> You can expend 1 Focus Point to make two Unarmed Strikes as a Bonus Action.</p>
+<p><i>Patient Defense.</i> You can take the Disengage action as a Bonus Action or expend 1 Focus Point to take both the Disengage and Dodge actions as a Bonus Action.</p>
+<p><i>Step of the Wind.</i> You can take the Dash action as a Bonus Action or expend 1 Focus Point to take both the Disengage and Dash actions as a Bonus Action, and your jump distance is doubled for the turn.</p>
+<p>Features that use Focus Points may require your target to make a saving throw. The save DC equals 8 + Wis. modifier + Prof. Bonus.</p></div>
+<div class="chips"><span class="chip fp">6 Focus / Short Rest</span><span class="chip ba">Bonus Action</span><span class="chip">Save DC 14</span></div></details>
+<details class="feat"><summary><b>Unarmored Movement</b><span class="src">Monk 2</span></summary><div class="ftxt"><p>Your speed increases by 15 ft. while you aren't wearing armor or wielding a Shield.</p></div></details>
+<details class="feat"><summary><b>Uncanny Metabolism</b><span class="src">Monk 2</span></summary><div class="ftxt"><p>Once per Long Rest, when you roll Initiative you can regain all expended Focus Points, and regain 1d8+6 HP.</p></div>
+<div class="chips"><span class="chip">1 / Long Rest</span></div></details>
+
+<div class="lvl">Level 3</div>
+<details class="feat"><summary><b>Deflect Attacks</b><span class="src">Monk 3</span></summary>
+<div class="ftxt">
+<p>When an attack roll that includes Bludgeoning, Piercing, or Slashing damage hits you, you can take a Reaction to reduce the attack's total damage by 1d10+<mark>10</mark>.</p>
+<p>If you reduce the damage to 0, you can expend 1 Focus Point to redirect some of the attack's force. If you do, choose a creature you can see within 5 ft. of you if it was melee, or a creature you can see within 60 ft. that isn't behind Total Cover if the attack was ranged. The creature must succeed on a DC 14 Dex. saving throw or take 2d8+<mark>4</mark> damage of the same type dealt by the attack.</p></div>
+<div class="chips"><span class="chip rx">Reaction</span><span class="chip fp">Redirect: 1 Focus</span></div></details>
+<details class="feat"><summary><b>Monk Subclass: Warrior of the Mystic Brews</b><span class="src">WoW p. 44</span></summary><div class="ftxt"><p>D&amp;D Beyond lists it as the Brewmaster Specialization. Its features follow at the levels you gain them.</p></div></details>
+<details class="feat"><summary><b>Bonus Proficiencies</b><span class="src">Mystic Brews 3</span></summary><div class="ftxt"><p>You gain proficiency in the Performance skill, or if you already have it, you gain proficiency in one skill of your choice from the skills available to Monks at level 1. You also gain proficiency with Brewer's Supplies if you don't already have it.</p></div></details>
+<details class="feat"><summary><b>Drunken Technique</b><span class="src">Mystic Brews 3</span></summary><div class="ftxt"><p>You twist and turn quickly as you move. Whenever you expend a Focus Point using Patient Defense, your Speed increases by 10 feet until the end of the current turn, and you can make one Unarmed Strike immediately after the Bonus Action.</p></div>
+<div class="chips"><span class="chip fp">1 Focus</span><span class="chip ba">Bonus Action</span></div>
+<div class="yours">In the app: pick "Patient Defense + strike".</div></details>
+
+<div class="lvl">Level 4</div>
+<details class="feat"><summary><b>Ability Score Improvement: Fists of Fury</b><span class="src">Feat · WoW p. 45</span></summary>
+<div class="ftxt">
+<p><i>Ability Score Increase.</i> Dex. or Int. score increased by 1.</p>
+<p><i>Clean Hits.</i> When you roll damage for an attack you make with an Unarmed Strike or a weapon that has the Light property, you can treat any 1 on a damage die as a 2.</p>
+<p><i>Combo Strikes.</i> When you deal damage to a creature with an Unarmed Strike, you gain a +1 bonus to the damage roll for each time you previously hit that creature with a melee attack roll in the same turn.</p></div>
+<div class="yours">Yours: +1 Dexterity (17 → 18). In the app: Combo Strikes counts earlier hits this turn automatically. Grapples and Shoves have no attack roll, so they don't count.</div></details>
+<details class="feat"><summary><b>Slow Fall</b><span class="src">Monk 4</span></summary><div class="ftxt"><p>You can take a Reaction when you fall to reduce any falling damage by 30.</p></div>
+<div class="chips"><span class="chip rx">Reaction</span></div></details>
+
+<div class="lvl">Level 5</div>
+<details class="feat"><summary><b>Extra Attack</b><span class="src">Monk 5</span></summary><div class="ftxt"><p>You can attack twice instead of once when you take the Attack action.</p></div></details>
+<details class="feat"><summary><b>Stunning Strike</b><span class="src">Monk 5</span></summary><div class="ftxt"><p>Once per turn, when you hit with a Monk weapon or Unarmed Strike, you can expend 1 Focus Point to attempt a stunning strike. The target must make a DC 14 Con. saving throw. On a failed save, the target has the Stunned condition until the start of your next turn. On a successful save, the target's Speed is halved until the start of your next turn, and the next attack roll made against it has Advantage.</p></div>
+<div class="chips"><span class="chip fp">1 Focus</span><span class="chip">Once per turn</span></div></details>
+
+<div class="lvl">Level 6</div>
+<details class="feat"><summary><b>Empowered Strikes</b><span class="src">Monk 6</span></summary><div class="ftxt"><p>Whenever you deal damage with your Unarmed Strike it can deal your choice of Force damage or its normal damage type.</p></div></details>
+<details class="feat"><summary><b>Tipsy Sway</b><span class="src">Mystic Brews 6</span></summary>
+<div class="ftxt">
+<p>You can move in sudden, swaying ways. You gain the following benefits.</p>
+<p><i>Leap to Your Feet.</i> When you have the Prone condition, you can stand up by spending 5 feet of movement.</p>
+<p><i>Redirect Attack.</i> When an enemy misses you with a melee attack roll, you can take a Reaction and spend 1 Focus Point to cause that attack to hit one creature of your choice, other than the attacker, that you can see within 5 feet of yourself.</p></div>
+<div class="chips"><span class="chip rx">Reaction</span><span class="chip fp">1 Focus</span></div></details>
+<details class="feat"><summary><b>Mystic Brew</b><span class="src">Mystic Brews 6</span></summary>
+<div class="ftxt">
+<p>Whenever you finish a Short or Long Rest while holding Brewer's Supplies, you can use that tool to magically produce one magical beverage, chosen from the following options: Cinnamon Dragon, Heavenly Spirit, or Refreshing Dip. A pint of the beverage appears in a bottle or flask you are holding or carrying; otherwise, the beverage spills out on the ground and then vanishes. If any beverage remains when you finish a Short or Long Rest, the beverage vanishes.</p>
+<p><i>Drinking a Magical Beverage.</i> Only you can gain the benefits of drinking the beverage. You must drink the full pint of the beverage before gaining its benefit. You can spend 1 minute drinking the beverage. You then gain the benefits of the beverage for 1 hour or until you drink another magical beverage, as described below:</p>
+<p><i>Cinnamon Dragon.</i> You can take a Magic action to exhale toxic flames in a 30-foot Cone. Each creature in the Cone makes a Dexterity saving throw (DC 8 plus your Wisdom modifier and Proficiency Bonus). On a failed save, a creature takes Fire damage equal to four rolls of your Martial Arts die and has the Poisoned condition until the end of its next turn. On a successful save, a creature takes half as much damage only.</p>
+<p><i>Heavenly Spirit.</i> You gain Resistance to two of the following damage types of your choice: Cold, Necrotic, Psychic, or Radiant damage.</p>
+<p><i>Refreshing Dip.</i> You have a pool of dice of the same type as your Martial Arts die. The maximum number of dice equals your Wisdom modifier plus half your Monk level (round down). Whenever you regain Hit Points, you can expend and roll one die from this pool to regain additional Hit Points equal to the number rolled.</p>
+<p><i>Enhancing a Magical Beverage.</i> When you create a magical beverage, you can expend 1 Focus Point to extend the benefits' duration to 8 hours.</p></div>
+<div class="chips"><span class="chip">Cinnamon Dragon: DC 14 · 4d8</span><span class="chip">Refreshing Dip: 6d8</span><span class="chip fp">8 hours: 1 Focus</span></div></details>
+
+<p class="legal">Cloak of Displacement text is from the System Reference Document 5.2 by Wizards of the Coast LLC, licensed under the Creative Commons Attribution 4.0 International License. Other text is reproduced from the player's own D&amp;D Beyond character export and sourcebook pages for personal table use.</p>
+
+</div>
+  <div id="paneSit" hidden>
+<div class="note soft" style="margin-top:0;margin-bottom:14px"><span class="tag">How to use</span><span>Open the bar that matches what's happening. Numbers are yours at level 6: AC 17, +8 to hit, 1d8+5, 6 focus, 45 HP.</span></div>
+
+<details class="feat sit"><summary><b>Attacked?</b><span class="src">stop it landing</span></summary>
+<div class="ftxt">
+<p>Your defenses come in layers. Work down the list as each one is used up.</p>
+<ol class="steps-list">
+<li><b>Cloak of Displacement — always first.</b> Every attack roll against you has Disadvantage. It stays on until <b>the first time you take damage</b>. Then it's off until <b>the start of your next turn</b>, when it comes back by itself.
+<ul><li>Damage that only hits temp HP still counts. Darkflight's 6 temp HP don't protect the cloak.</li>
+<li>If Deflect Attacks cuts a hit to 0, you took no damage, so the cloak arguably stays on. That's your DM's call.</li>
+<li>It's off whenever your Speed is 0: Grappled, Restrained and the like. Escape first. Acrobatics is +7, Athletics only +2.</li></ul></li>
+<li><b>Dodge from Patient Defense (1 focus) — the backup.</b> While the cloak is working, Dodge adds nothing to attack rolls, since Disadvantage doesn't stack. Once a hit knocks the cloak off, Dodge keeps the rest of that round's attacks at Disadvantage. It also gives Advantage on DEX saves the whole time.
+<ul><li>If you expect several attackers or a multiattack brute, end your turn with Patient Defense + strike. You still get a strike, and you're covered after the cloak drops.</li></ul></li>
+<li><b>Poison them first — Cinnamon Dragon.</b> A creature that fails the save is Poisoned until the end of its next turn, so its attacks have Disadvantage even after your cloak is down.</li>
+<li><b>Take them out of the fight — Stunning Strike.</b> A Stunned creature can't attack at all on its next turn. Spend it on whatever hits hardest.</li>
+<li><b>AC 17 — what's left.</b> With all of the above gone, they need a normal roll against 17.</li>
+</ol>
+<div class="mini"><b>Your one Reaction per round:</b> an attack that <b>misses</b> opens Redirect Attack (1 focus — it hits another creature within 5 ft instead, never the attacker). An attack that <b>hits</b> opens Deflect Attacks. Against one big hitter, hold the Reaction for Deflect. Against a swarm of small attacks, an early Redirect is often worth more.</div>
+<div class="mini"><b>Saves (fireballs, breath):</b> DEX +7. Dodge gives Advantage. Evasion isn't yours until level 7.</div>
+</div></details>
+
+<details class="feat sit"><summary><b>Hit?</b><span class="src">your reactions</span></summary>
+<div class="ftxt">
+<p>One Reaction a round. Check it's still free (the Reaction box on the Strikes tab).</p>
+<ol class="steps-list">
+<li><b>Bludgeoning, piercing or slashing? → Deflect Attacks.</b> Cut the damage by 1d10+10 (11–20, average 15.5). That wipes out most single hits at your level.
+<ul><li>Cut to 0? Spend 1 focus to redirect: a creature within 5 ft (melee) or 60 ft (ranged) makes a DEX save vs DC 14 or takes 2d8+4 of the same type.</li>
+<li>Fire, cold, necrotic, spells and the like can't be deflected.</li></ul></li>
+<li><b>Resistances halve it.</b> Necrotic while in beast form. Heavenly Spirit adds your two chosen types (Cold, Necrotic, Psychic or Radiant) for as long as the brew lasts.</li>
+<li><b>Temp HP soak it first.</b> The blue number goes before your real HP.</li>
+<li><b>The cloak is now off</b> until the start of your next turn, unless Deflect took the hit to 0.</li>
+</ol>
+<div class="mini"><b>Other Reactions on the same menu:</b> Slow Fall (−30 falling damage). Reactive Movement in beast form: when a creature ends its turn next to you, move 10 ft without provoking. Opportunity Attack: one strike at +8, 1d8+5.</div>
+<div class="mini"><b>Already used your Reaction this round?</b> Then the hit lands as rolled. Next time, decide earlier whether to save it.</div>
+</div></details>
+
+<details class="feat sit"><summary><b>Hurt?</b><span class="src">getting HP back</span></summary>
+<div class="ftxt">
+<ol class="steps-list">
+<li><b>Uncanny Metabolism</b> — once per long rest, <b>only when you roll Initiative</b>: all focus back plus 1d8+6 HP. If you start a fight hurt, this is free healing. Don't waste it at full HP and full focus.</li>
+<li><b>Darkflight temp HP</b> — 6 temp HP each time you shift (3 uses a day). Instinctual Shift does it for free on Initiative. To refresh mid-fight, revert (Bonus Action) and shift again on a later turn (another use).</li>
+<li><b>Refreshing Dip</b> (if that's today's brew) — whenever any healing reaches you, add a d8 from your pool of 6. Best paired with a potion or an ally's heal. Remember a potion ends your brew, so the d8 you add with it is the brew's last.</li>
+<li><b>Short rest</b> — spend Hit Dice: 6d8, each heals 1d8+2. Your focus refills too, and you brew again.</li>
+<li><b>Allies and potions</b> — a Potion of Healing works, but drinking any magical beverage <b>ends your Mystic Brew</b>. Ask an ally first if Cinnamon Dragon is doing work.</li>
+<li><b>Don't get hit again</b> — Patient Defense + strike (1 focus): Disengage, Dodge, +10 ft, and still one punch. Or Step of the Wind for a free Dash and get behind the front line.</li>
+</ol>
+<div class="mini"><b>Bloodied</b> at 22 HP or less — the HP number turns orange. That's the time to stop chaining and start Dodging.</div>
+</div></details>
+
+<details class="feat sit"><summary><b>Planning an attack?</b><span class="src">movement · action economy</span></summary>
+<div class="ftxt">
+<p><b>Your speed budget</b></p>
+<table class="sit-t"><tr><td>Normal</td><td>45 ft</td></tr><tr><td>Beast form (Darkflight)</td><td>55 ft</td></tr><tr><td>Beast + Patient Defense with focus</td><td>65 ft</td></tr><tr><td>Step of the Wind (free Dash, Bonus Action)</td><td>double it: 90–110 ft</td></tr></table>
+<p style="margin-top:10px">Count in 5-ft squares: 45 ft is 9 squares, 55 is 11. Moving is free between strikes, so you can split it: walk, strike, walk, strike.</p>
+
+<p><b>Hitting several enemies</b></p>
+<ul>
+<li><b>Cinnamon Dragon</b> (Magic action) — a 30-ft cone, so line up enemies before you breathe. It hits allies too, so step to the side of the line first. With no use limit, it's your best opening against a group of three or more.</li>
+<li><b>Split your strikes</b> — Extra Attack and Flurry can go to different targets, with movement between them. Combo Strikes only builds on one creature, so splitting costs you that bonus.</li>
+<li><b>Tavern Brawler push</b> — once per turn, a hit can shove a creature 5 ft. Use it to push enemies into the cone's path or off an ally.</li>
+<li><b>Reactive Movement</b> (beast form) — when an enemy ends its turn next to you, slide 10 ft. That sets up next turn's cone with enemies bunched in front of you.</li>
+</ul>
+
+<p><b>Hit and run</b></p>
+<ul>
+<li><b>Classic:</b> move in → Attack (2 strikes) → Patient Defense + strike (1 focus): Disengage, Dodge, +10 ft, a third strike, then walk away without opportunity attacks.</li>
+<li><b>Cheap:</b> move in → Attack → free Patient Defense (Disengage) → leave. No third strike, no focus.</li>
+<li><b>Claw kite:</b> with the claw active you reach 15 ft. Hit from 15 ft and stay out of 5-ft reach. Enemies without reach can't take opportunity attacks, so you never need to Disengage.</li>
+<li><b>Breath and bounce:</b> breathe from range → Patient Defense + strike or Step of the Wind → finish the turn out of reach.</li>
+</ul>
+
+<p><b>Distance management</b></p>
+<ul>
+<li>End your turn either <b>next to the enemy you want to tie up</b> (Dodge up, cloak up) or <b>more than their move away</b>. The in-between, in reach of a melee brute without Dodge, is the worst place.</li>
+<li>Spend movement in three parts: get in, act, get out. Save at least 15–20 ft for the exit before you commit.</li>
+<li>Stay off squares between enemies and your casters, so you aren't caught in your own team's area spells.</li>
+</ul>
+
+<p><b>Action economy</b></p>
+<table class="sit-t">
+<tr><th>Turn</th><th>Uses</th><th>Typical damage vs AC 15</th></tr>
+<tr><td>Chain: Attack ×2 + Flurry</td><td>1 focus</td><td>≈ 31</td></tr>
+<tr><td>Chain + Stunning Strike</td><td>2 focus</td><td>≈ 34, and maybe Stunned</td></tr>
+<tr><td>Chain with the claw on</td><td>1–2 focus</td><td>≈ 42–47</td></tr>
+<tr><td>Breath + free strike</td><td>0 focus</td><td>≈ 14 per creature + 6</td></tr>
+<tr><td>Attack ×2 + Patient Defense strike</td><td>1 focus</td><td>3 strikes + Dodge + exit</td></tr>
+</table>
+<ul style="margin-top:10px">
+<li><b>One target, staying put:</b> chain it. Stun on the first hit so the later strikes roll with Advantage and Combo Strikes stacks.</li>
+<li><b>Three or more grouped:</b> breathe.</li>
+<li><b>Need to leave:</b> Patient Defense + strike.</li>
+<li><b>Focus plan:</b> 6 a short rest. Keep 1 back for a Redirect Attack or a Deflect redirect. Uncanny Metabolism refills you on Initiative once a day.</li>
+<li><b>Round 1:</b> Instinctual Shift is free on Initiative. Activating the claw costs your Bonus Action, so do it on a turn you'd otherwise only make the free strike.</li>
+</ul>
+</div></details>
+
+</div>
+
+  <div id="paneRollTail">
+    <div class="block"><h2>Roll history <span class="h2-side" id="histCount">0 turns</span></h2>
+      <div class="h2-btns"><button type="button" class="btn" id="histToggle">Show history</button><button type="button" class="btn" id="sessionReset">Reset session</button></div>
+      <div id="hist" hidden></div></div>
+    <div class="block"><h2>This turn</h2><div id="readout" class="pad" style="padding-bottom:0"></div><div class="ro-sum" id="roSum">nothing rolled yet</div></div>
+  </div>
+</div>
+
+<div class="bar" id="bar"><div class="bar-in">
+  <div class="bar-top">
+    <div class="lab">Turn damage<small id="runs">nothing yet</small></div>
+    <span class="combat"><span class="st"><i>last</i><b id="lastTurn">–</b></span><span class="st best"><i>best</i><b id="bestTurn">–</b></span></span>
+    <span class="n" id="turnTotal">0</span>
+  </div>
+  <div class="bar-btns"><button type="button" class="btn go" id="commit">Commit turn</button><button type="button" class="btn" id="clearRolls">Clear rolls</button><button type="button" class="btn" id="discard">Discard</button></div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ===== Moonie Wettnoze, Worgen Monk 6 — DEX 18, WIS 16 ===== */
+var DEX=4, WIS=3, PROF=3, TAT=1, MONK=6, MAD=8, FOCUS_MAX=6, HP_MAX=45, AC=17;
+var MONK_DC=8+WIS+PROF;          // 14 — Stunning Strike, Deflect redirect, Cinnamon Dragon
+var GRAPPLE_DC=8+DEX+PROF;       // 15 — Grapple/Shove via Dexterous Attacks
+var ATK=DEX+PROF+TAT;            // +8
+var DMG=DEX+TAT;                 // +5
+var DEFL=DEX+MONK;               // 1d10+10
+
+var T_ATK="atk", T_BREATH="breath", T_OTHA="otha", T_BONUS="bonus", T_FLURRY="flurry", T_DRUNK="drunk", T_OTHB="othb", T_OA="oa";
+var TYPE_ORDER=[T_ATK,T_BREATH,T_OTHA,T_BONUS,T_FLURRY,T_DRUNK,T_OTHB,T_OA];
+function typeInfo(t){
+  switch(t){
+    case T_ATK:return ["Attack action","Action · two strikes"];
+    case T_BREATH:
+      if(G.brew==="cd")return ["Cinnamon Dragon","Magic action · 30-ft cone"];
+      if(G.brew==="hs")return ["Heavenly Spirit","Always on · no action needed",1];
+      if(G.brew==="rd")return ["Refreshing Dip","Used when you heal · no action",1];
+      return ["Mystic Brew","No brew active today",1];
+    case T_OTHA:return ["Another action","Dash, Dodge, Help, Hide…"];
+    case T_BONUS:return ["Bonus strike","Bonus action · free"];
+    case T_FLURRY:return ["Flurry of Blows","Bonus · 1 focus · two strikes"];
+    case T_DRUNK:return ["Patient Defense + strike","Bonus · 1 focus · Drunken Technique"];
+    case T_OTHB:return ["Another bonus action","Step of the Wind, Darkflight…"];
+    case T_OA:return ["Opportunity attack","Reaction"];
+  }
+  return ["",""];
+}
+var OTHER_A=[["dash","Dash","extra movement equal to your Speed"],["disengage","Disengage","no opportunity attacks this turn"],["dodge","Dodge","attacks vs you at Disadvantage, Advantage on DEX saves"],["help","Help","an ally gets Advantage"],["hide","Hide","DEX (Stealth) check"],["ready","Ready","hold an action for a trigger"],["search","Search","WIS check"],["utilize","Utilize / Magic","use an object or a magic item"]];
+var OTHER_B=[["wind","Step of the Wind","Dash · free"],["windfp","Step of the Wind+","Disengage + Dash, double jump · 1 focus"],["disengage","Patient Defense","Disengage · free"],["darkflight","Darkflight","shift to beast form"],["claw","Claw Tattoo","1 minute of reach + 1d6"]];
+var CFG={}; CFG[T_ATK]={paired:true,slot:"action",focus:0}; CFG[T_BREATH]={paired:false,slot:"action",focus:0};
+CFG[T_OTHA]={paired:false,slot:"action",focus:0}; CFG[T_OTHB]={paired:false,slot:"bonus",focus:0};
+CFG[T_BONUS]={paired:false,slot:"bonus",focus:0}; CFG[T_FLURRY]={paired:true,slot:"bonus",focus:1};
+CFG[T_DRUNK]={paired:false,slot:"bonus",focus:1}; CFG[T_OA]={paired:false,slot:"reaction",focus:0};
+function cfg(t){return CFG[t]||{paired:false,slot:"",focus:0}}
+
+/* ===== persistent state (one viewer, one device) ===== */
+var KEY="moonie-wettnoze-l6";
+var G={hp:HP_MAX,temp:0,banked:0,umUsed:false,umPend:false,dfUsed:0,beast:false,claw:"ready",cloak:true,stunCarry:false,
+  brew:"none",brew8:false,hs:[],dfTemp:0,dfBA:false,dip:6,dipPend:false,history:[],last:null,best:null};
+try{var saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved)for(var k in saved)if(k in G)G[k]=saved[k]}catch(e){}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
+
+/* ===== turn state ===== */
+var T={cards:[],ac:null,reaction:false,miscBonus:null,defl:{inc:null,roll:null,bps:true}};
+var seq=0, groupSeq=0, lastAC=null;
+function newCard(type){return {id:++seq,type:type||"",group:null,part:null,face:null,grab:null,grabRes:null,stun:null,push:false,combo:true,
+  dtype:"bludgeoning",call:null,choice:null,applied:null,main:null,mainRe:null,crit:null,critRe:null,claw:null,clawRe:null,clawCrit:null,clawCritRe:null,
+  bd:[null,null,null,null],bn:1,bres:["fail"]}}
+
+/* ===== derived ===== */
+function isStrike(c){return c.type===T_ATK||c.type===T_BONUS||c.type===T_FLURRY||c.type===T_DRUNK||c.type===T_OA}
+function rollsAttack(c){return isStrike(c)&&!c.grab}
+function verdict(c){
+  if(!rollsAttack(c))return null;
+  if(c.face===20)return "crit"; if(c.face===1)return "miss";
+  if(c.call)return c.call;                 // the DM said hit or miss
+  if(c.face===null||T.ac===null)return null;
+  return c.face+ATK>=T.ac?"hit":"miss";
+}
+function autoVerdict(c){if(c.face===null||c.face===20||c.face===1||T.ac===null)return null;return c.face+ATK>=T.ac?"hit":"miss"}
+function landed(c){var v=verdict(c);return v==="hit"||v==="crit"}
+function advFor(i){
+  var c=T.cards[i]; if(!rollsAttack(c))return null;
+  if(c.type===T_OA)return null;
+  if(G.stunCarry)return "stun";
+  for(var j=0;j<i;j++)if(T.cards[j].stun==="stunned")return "stun";
+  // a saved Stunning Strike grants Advantage to the next attack roll only
+  for(j=i-1;j>=0;j--){var p=T.cards[j];if(p.stun==="saved")return "next";if(rollsAttack(p)&&p.type!==T_OA)break}
+  return null;
+}
+function comboFor(i){
+  var c=T.cards[i]; if(!rollsAttack(c)||c.type===T_OA||!c.combo)return 0;
+  var n=0;for(var j=0;j<i;j++){var p=T.cards[j];if(p.type!==T_OA&&landed(p))n++}return n;
+}
+function dieVal(face,re){if(face===null)return null;var v=(face===1&&re!==null)?re:face;return v===1?2:v}
+function clawOn(){return G.claw==="on"}
+function strikeDamage(i){
+  var c=T.cards[i]; if(!landed(c))return null;
+  var crit=verdict(c)==="crit";
+  var parts=[dieVal(c.main,c.mainRe)];
+  if(crit)parts.push(dieVal(c.crit,c.critRe));
+  if(clawOn()){parts.push(dieVal(c.claw,c.clawRe));if(crit)parts.push(dieVal(c.clawCrit,c.clawCritRe))}
+  if(parts.some(function(v){return v===null}))return null;
+  return parts.reduce(function(a,b){return a+b},0)+DMG+comboFor(i);
+}
+function breathDamage(c){
+  if(c.bd.some(function(v){return v===null}))return null;
+  var full=c.bd.reduce(function(a,b){return a+b},0),half=Math.floor(full/2),tot=0;
+  for(var k=0;k<c.bn;k++)tot+=(c.bres[k]==="save"?half:full);
+  return {full:full,half:half,total:tot};
+}
+function cardDamage(i){var c=T.cards[i];if(c.type===T_BREATH){var b=breathDamage(c);return b?b.total:null}return strikeDamage(i)}
+function partnerOf(c){for(var i=0;i<T.cards.length;i++){var o=T.cards[i];if(o!==c&&o.group&&o.group===c.group)return o}return null}
+function slotUse(skip){
+  skip=skip||[];var a=0,b=0,r=0,groups={};
+  T.cards.forEach(function(c){
+    if(skip.indexOf(c)!==-1||!c.type)return;var k=cfg(c.type);
+    if(k.paired){var key=k.slot+"#"+c.group;if(!groups[key]){groups[key]=1;if(k.slot==="action")a++;else b++}return}
+    if(k.slot==="action")a++;else if(k.slot==="bonus")b++;else if(k.slot==="reaction")r++;
+  });
+  if(T.miscBonus)b++; if(T.reaction)r++;
+  return {action:a,bonus:b,reaction:r};
+}
+function slotHeldByOther(c,slot){var skip=[c],p=partnerOf(c);if(p)skip.push(p);var u=slotUse(skip);return slot==="action"?u.action>=1:slot==="bonus"?u.bonus>=1:u.reaction>=1}
+function pendingFocus(){
+  var n=0,groups={};
+  T.cards.forEach(function(c){
+    if(c.type===T_FLURRY){if(!groups[c.group]){groups[c.group]=1;n++}}
+    else if(c.type===T_DRUNK)n++;
+    else if(c.type===T_OTHB&&c.choice==="windfp")n++;
+    if(c.stun==="stunned"||c.stun==="saved")n++;
+  });
+  return n;
+}
+function focusLeft(){return FOCUS_MAX-(G.banked+pendingFocus())}
+function stunTakenBy(c){for(var i=0;i<T.cards.length;i++){var o=T.cards[i];if(o!==c&&o.stun)return o}return null}
+function pushTakenBy(c){for(var i=0;i<T.cards.length;i++){var o=T.cards[i];if(o!==c&&o.push)return o}return null}
+
+/* ===== small builders ===== */
+function faceGrid(max,sel,act,id,extra){
+  var h='<div class="facegrid'+(extra||"")+'">';
+  for(var v=1;v<=max;v++){var c="face";if(v===sel){c+=" sel";if(max===20&&v===20)c+=" hot";if(max===20&&v===1)c+=" cold"}
+    h+='<button type="button" class="'+c+'" data-act="'+act+'" data-id="'+id+'" data-v="'+v+'" aria-pressed="'+(v===sel)+'">'+v+'</button>'}
+  return h+'</div>';
+}
+function strip(faces,val,act,id,field,cls,tag){
+  var h='<div class="die-strip'+(cls?" "+cls:"")+'">'+(tag?'<span class="striptag">'+tag+'</span>':"");
+  for(var v=1;v<=faces;v++){var c="df"+(val===v?" on":"")+(v===1?" one":"")+(v===faces?" max":"");
+    h+='<button type="button" class="'+c+'" data-act="'+act+'" data-id="'+id+'" data-f="'+field+'" data-v="'+v+'" aria-label="'+field+' '+v+'">'+v+'</button>'}
+  return h+'</div>';
+}
+function dieBlock(c,label,sub,faces,fMain,fRe,cls,tag){
+  var h=strip(faces,c[fMain],"die",c.id,fMain,cls,tag);
+  if(c[fMain]===1){
+    h+='<div class="die-head" style="margin:7px 0 4px"><small class="tb">Rolled a 1 — Tavern Brawler: reroll it and use the new roll. Tap the new face. (A second 1 still counts as 2 — Clean Hits.)</small></div>';
+    h+=strip(faces,c[fRe],"die",c.id,fRe,"re","reroll");
+  }
+  return h;
+}
+
+/* ===== card rendering ===== */
+function renderCard(c,i){
+  var k=cfg(c.type), locked=c.group&&c.part===2;
+  var h='<div class="block" data-card="'+c.id+'"><div class="card-top"><div class="line"><span class="idx">'+cardLabel(c,i)+'</span>'+
+    (locked?'':'<button type="button" class="kill" data-act="kill" data-id="'+c.id+'" aria-label="Remove this strike">&times;</button>')+'</div>';
+  h+='<div class="stype'+(locked?" locked":"")+'" role="group" aria-label="Strike type">';
+  TYPE_ORDER.forEach(function(t){
+    var inf=typeInfo(t), on=c.type===t, out=!on&&!locked&&(slotHeldByOther(c,cfg(t).slot)||!!inf[2]);
+    h+='<button type="button" class="sbtn'+(on?" on":"")+(out?" spent":"")+'" data-act="type" data-id="'+c.id+'" data-v="'+t+'"'+(out||locked?' disabled':'')+' aria-pressed="'+on+'"><span class="t">'+inf[0]+'</span><em>'+inf[1]+'</em></button>';
+  });
+  h+='</div>';
+  if(isStrike(c)){
+    h+='<div class="grab">'+
+      '<button type="button" class="btn'+(!c.grab?" on":"")+'" data-act="grab" data-id="'+c.id+'" data-v="">Damage</button>'+
+      '<button type="button" class="btn'+(c.grab==="grapple"?" on":"")+'" data-act="grab" data-id="'+c.id+'" data-v="grapple">Grapple</button>'+
+      '<button type="button" class="btn'+(c.grab==="shove"?" on":"")+'" data-act="grab" data-id="'+c.id+'" data-v="shove">Shove</button></div>';
+  }
+  h+='<div class="pairnote">'+pairNote(c)+'</div></div>';
+  if(!c.type)return h+'</div>';
+  h+='<div class="pad">';
+  if(c.type===T_BREATH)h+=breathBody(c);
+  else if(c.type===T_OTHA||c.type===T_OTHB)h+=otherBody(c);
+  else if(c.grab)h+=grabBody(c);
+  else h+=strikeBody(c,i);
+  h+=footer(c)+'</div></div>';
+  return h;
+}
+function cardLabel(c,i){
+  var n="Card "+(i+1);
+  if(c.type===T_ATK)n+=" · Attack "+c.part+" of 2";
+  else if(c.type===T_FLURRY)n+=" · Flurry "+c.part+" of 2";
+  var a=advFor(i);if(a&&isStrike(c))n+='<span class="advtag">· ADV</span>';
+  return n;
+}
+function pairNote(c){
+  if(!c.type)return "Pick what this card is.";
+  if(c.group&&c.part===2)return "Second strike of the "+(c.type===T_ATK?"Attack action":"Flurry")+" — set on the first card.";
+  switch(c.type){
+    case T_ATK:return "Extra Attack: two Unarmed Strikes. Each can Damage, Grapple or Shove.";
+    case T_BREATH:return G.brew==="cd"?"Your Magic action. No use limit while the brew lasts.":"Only Cinnamon Dragon uses an action. Change today's brew above.";
+    case T_OTHA:return "Your action for something other than attacking. No damage roll.";
+    case T_OTHB:return "Your bonus action for something other than a strike.";
+    case T_BONUS:return "Martial Arts: free every turn, no focus.";
+    case T_FLURRY:return "Two Unarmed Strikes for 1 focus.";
+    case T_DRUNK:return "1 focus: Disengage + Dodge, +10 ft speed this turn, then one Unarmed Strike.";
+    case T_OA:return "Uses your reaction. Not part of your own turn's combo.";
+  }
+  return "";
+}
+function strikeBody(c,i){
+  var h="",v=verdict(c),adv=advFor(i),combo=comboFor(i);
+  if(adv)h+='<div class="advbar"><span class="at">Advantage</span><span class="ax">'+(adv==="stun"?"Target is <b>Stunned</b> — roll <b>2d20 and tap the higher</b>.":"It saved against your Stunning Strike — this <b>next attack roll</b> has Advantage. Roll 2d20, tap the higher.")+'</span></div>';
+  var tot=c.face===null?null:c.face+ATK;
+  h+='<div class="readout'+(c.face===20?" crit":c.face===1?" fumble":"")+'"'+(c.face===null?' style="padding:4px 0"':'')+'>';
+  if(c.face!==null)h+='<span class="n">'+tot+'</span><div class="lab">Total to hit</div><div class="math"><b>'+c.face+'</b> rolled · Dex +4 · Prof +3 · Tattoo +1</div>';
+  else h+='<div class="math">+8 to hit · tap the d20 face you rolled</div>';
+  h+='</div>'+faceGrid(20,c.face,"face",c.id,"");
+  h+='<div class="wheel-cap'+(adv?" adv":"")+'">'+(adv?"roll twice · tap the higher face":"tap the number you rolled")+'</div>';
+  h+=hitPick(c);
+  h+=acPick(v);
+  if(c.face===1)h+='<div class="note soft"><span class="tag">Miss</span><span>Natural 1 always misses.</span></div>';
+  if(c.face===20)h+='<div class="note"><span class="tag">Crit</span><span>Natural 20. <b>The crit row is open below</b> — roll the damage dice again and tap the faces. Flat modifiers aren\'t doubled.</span></div>';
+  if(landed(c)){
+    var other=stunTakenBy(c), fp=focusLeft()+(c.stun==="stunned"||c.stun==="saved"?1:0);
+    h+='<div class="pick"><div class="pick-h">Stunning Strike — 1 focus · CON save DC '+MONK_DC+' · once per turn</div><div class="pick-b">'+
+      ['stunned','saved'].map(function(s){var dis=(other||fp<1)&&c.stun!==s;return '<button type="button" class="'+(c.stun===s?"on":"")+'" data-act="stun" data-id="'+c.id+'" data-v="'+s+'"'+(dis?' disabled':'')+'>'+(s==="stunned"?"It failed<small>Stunned till your next turn</small>":"It saved<small>Speed halved · next attack Adv.</small>")+'</button>'}).join("")+
+      '</div></div>';
+    if(other&&!c.stun)h+='<div class="pairnote">Stunning Strike already used this turn on card '+(T.cards.indexOf(other)+1)+'.</div>';
+    var pOther=pushTakenBy(c);
+    h+='<div class="pick"><div class="pick-h">Tavern Brawler push — once per turn</div><div class="pick-b"><button type="button" class="'+(c.push?"on":"")+'" data-act="push" data-id="'+c.id+'"'+(pOther&&!c.push?' disabled':'')+'>Push it 5 ft<small>'+(pOther&&!c.push?"used on another strike":"and still deal damage")+'</small></button></div></div>';
+  }
+  var crit=v==="crit";
+  h+='<div class="sect">Damage dice'+(crit?'<span class="x2"> · crit: roll them twice</span>':"")+'</div>';
+  h+='<div class="die-row"><div class="die-head"><b>Martial Arts die · d8</b><small>Tavern Brawler rerolls a 1 · Clean Hits counts a 1 as 2</small></div>'+dieBlock(c,"","",8,"main","mainRe")+(crit?dieBlock(c,"","",8,"crit","critRe","crit","crit"):"")+'</div>';
+  if(clawOn())h+='<div class="die-row"><div class="die-head"><b>Eldritch Claw · d6 force</b><small>claw is active this minute</small></div>'+dieBlock(c,"","",6,"claw","clawRe")+(crit?dieBlock(c,"","",6,"clawCrit","clawCritRe","crit","crit"):"")+'</div>';
+  h+='<div class="sect">Damage modifiers</div><div class="mods">'+
+    '<div class="mrow"><span class="name">Dexterity</span><span class="v">+'+DEX+'</span></div>'+
+    '<div class="mrow"><span class="name">Eldritch Claw Tattoo<small>+1 magical, always on</small></span><span class="v">+1</span></div>'+
+    (c.type===T_OA?'':'<div class="mrow'+(c.combo?"":" off")+'"><button type="button" class="ck" data-act="combo" data-id="'+c.id+'" aria-pressed="'+c.combo+'" aria-label="Same target as earlier hits"></button><span class="name">Combo Strikes · Fists of Fury<small>+1 per earlier hit on this creature this turn'+""+'</small></span><span class="v">+'+combo+'</span></div>')+
+    '</div>';
+  h+='<div class="pick"><div class="pick-h">Damage type · Empowered Strikes</div><div class="pick-b">'+
+    ['bludgeoning','force'].map(function(t){return '<button type="button" class="'+(c.dtype===t?"on":"")+'" data-act="dtype" data-id="'+c.id+'" data-v="'+t+'">'+t+'</button>'}).join("")+'</div></div>';
+  var d=strikeDamage(T.cards.indexOf(c));
+  h+='<div class="dmg-bar"><span class="lab">Damage'+(crit?' <span style="color:var(--gold)">crit</span>':"")+'<br><span style="color:var(--dimmer)">'+dmgMath(c)+'</span></span><span class="n'+(d===null?" empty":"")+'">'+(d===null?"–":d)+'</span></div>';
+  return h;
+}
+function dmgMath(c){
+  var i=T.cards.indexOf(c);if(!landed(c))return verdict(c)==="miss"?"missed":"needs a hit";
+  var crit=verdict(c)==="crit",p=[];
+  function add(f,r,lbl){var x=dieVal(c[f],c[r]);p.push(x===null?"?":String(x)+(c[f]===1?"*":""))}
+  add("main","mainRe");if(crit)add("crit","critRe");
+  if(clawOn()){add("claw","clawRe");if(crit)add("clawCrit","clawCritRe")}
+  var cb=comboFor(i);
+  return p.join(" + ")+" + 5"+(cb?" + "+cb+" combo":"")+" · "+c.dtype;
+}
+function hitPick(c){
+  if(c.face===20)return '<div class="pick"><div class="pick-h">Natural 20 — a critical hit, no matter the AC</div></div>';
+  if(c.face===1)return '';
+  var auto=autoVerdict(c);
+  var cap=c.call?"You marked it — tap again to clear":auto?"Worked out from AC "+T.ac+" — tap to overrule":"Tell it what the DM said. No AC needed.";
+  return '<div class="pick"><div class="pick-h">Did it hit? · '+cap+'</div><div class="pick-b">'+
+    ['hit','miss'].map(function(x){var on=c.call===x||(!c.call&&auto===x);
+      return '<button type="button" class="'+(on?"on":"")+'" data-act="call" data-id="'+c.id+'" data-v="'+x+'" aria-pressed="'+on+'">'+(x==="hit"?"Hit":"Miss")+'</button>'}).join("")+'</div></div>';
+}
+function acPick(v){
+  var h='<div class="dcpick"><span class="k">Target AC, if you know it</span>';
+  if(v)h+='<span class="verdict '+v+'">'+(v==="crit"?"critical":v)+'</span>';
+  h+='<select class="dcsel'+(T.ac!==null?" live":"")+'" data-act="ac" aria-label="Target AC"><option value="">Set AC</option>';
+  for(var a=8;a<=25;a++)h+='<option value="'+a+'"'+(T.ac===a?" selected":"")+'>'+a+'</option>';
+  return h+'</select></div>';
+}
+function grabBody(c){
+  var g=c.grab==="grapple";
+  var h='<div class="dm"><div class="dt">Read this to the DM — no attack roll</div><div class="dl">'+(g?"Grapple":"Shove")+'. It makes a <em>Strength or Dexterity saving throw, its choice, against DC '+GRAPPLE_DC+'</em>.</div>'+
+    '<div class="dd">8 + 4 Dex + 3 prof = '+GRAPPLE_DC+' · Martial Arts lets you use Dex for the DC.<br>'+
+    (g?'<b>On a failure:</b> Grappled — Speed 0, and Disadvantage on its attacks against anyone but you. It escapes with an action: Athletics or Acrobatics vs DC '+GRAPPLE_DC+'.<br>Needs a free hand and a target no more than one size larger.'
+      :'<b>On a failure:</b> push it 5 ft away or knock it Prone.<br>Prone gives your ranged allies Disadvantage.')+
+    '<br>No damage, and it doesn\'t count as a hit for Combo Strikes.</div></div>';
+  h+='<div class="pick"><div class="pick-h">Did it work?</div><div class="pick-b">'+
+    '<button type="button" class="'+(c.grabRes==="fail"?"on":"")+'" data-act="grabres" data-id="'+c.id+'" data-v="fail">It failed<small>'+(g?"Grappled":"pushed or Prone")+'</small></button>'+
+    '<button type="button" class="'+(c.grabRes==="save"?"on":"")+'" data-act="grabres" data-id="'+c.id+'" data-v="save">It saved<small>no effect</small></button></div></div>';
+  var i=T.cards.indexOf(c);if(advFor(i)==="stun")h+='<div class="note"><span class="tag">Stunned</span><span>A Stunned creature <b>automatically fails</b> Strength and Dexterity saves — this lands.</span></div>';
+  return h;
+}
+function breathBody(c){
+  var b=breathDamage(c),h="";
+  if(G.brew!=="cd")h+='<div class="note"><span class="tag">Brew</span><span>Cinnamon Dragon isn\'t marked as your active brew. Drink it first (1 minute), then pick it under <b>Today\'s Mystic Brew</b>.</span></div>';
+  h+='<div class="dm fire" style="margin-top:0"><div class="dt">Read this to the DM</div><div class="dl">30-foot Cone. Each creature in it makes a <em>Dexterity saving throw, DC '+MONK_DC+'</em>.</div>'+
+    '<div class="dd">Fail: fire damage (four rolls of the Martial Arts die) and <b>Poisoned</b> until the end of its next turn. Save: half. It hits allies in the cone too.</div></div>';
+  h+='<div class="sect">Four rolls of your d8</div>';
+  for(var k=0;k<4;k++)h+=strip(8,c.bd[k],"bd",c.id,String(k),"","d8 #"+(k+1));
+  h+='<div class="sect">Creatures in the cone</div><div class="row2" style="margin-top:0"><button type="button" class="sq" data-act="bn" data-id="'+c.id+'" data-v="-1">−</button><span style="flex:1;text-align:center;font-weight:800;font-size:20px;align-self:center">'+c.bn+'</span><button type="button" class="sq" data-act="bn" data-id="'+c.id+'" data-v="1">+</button></div>';
+  for(k=0;k<c.bn;k++){var r=c.bres[k]||"fail";
+    h+='<div class="tgt"><span>Creature '+(k+1)+(b?' — <b>'+(r==="save"?b.half:b.full)+'</b>'+(r==="save"?"":" + Poisoned"):"")+'</span>'+
+      '<button type="button" class="btn'+(r==="fail"?" hot":"")+'" data-act="bres" data-id="'+c.id+'" data-k="'+k+'" data-v="fail">Failed</button>'+
+      '<button type="button" class="btn'+(r==="save"?" on":"")+'" data-act="bres" data-id="'+c.id+'" data-k="'+k+'" data-v="save">Saved</button></div>'}
+  h+='<div class="dmg-bar"><span class="lab">Breath total<br><span style="color:var(--dimmer)">'+(b?"full "+b.full+" · half "+b.half:"tap all four dice")+'</span></span><span class="n'+(b?"":" empty")+'">'+(b?b.total:"–")+'</span></div>';
+  return h;
+}
+function otherBody(c){
+  var list=c.type===T_OTHA?OTHER_A:OTHER_B,h='<div class="choices">';
+  list.forEach(function(o){
+    var dis=false;
+    if(o[0]==="darkflight")dis=(G.beast&&c.applied!=="darkflight")||(G.dfUsed>=3&&c.applied!=="darkflight");
+    if(o[0]==="claw")dis=G.claw!=="ready"&&c.applied!=="claw";
+    if(o[0]==="windfp")dis=focusLeft()<1&&c.choice!=="windfp";
+    h+='<button type="button" class="btn'+(c.choice===o[0]?" on":"")+'" data-act="oth" data-id="'+c.id+'" data-v="'+o[0]+'"'+(dis?" disabled":"")+'>'+o[1]+'<small>'+o[2]+'</small></button>';
+  });
+  h+='</div>';
+  if(c.type===T_OTHA&&c.choice==="dodge"&&G.cloak)h+='<div class="note soft"><span class="tag">Cloak</span><span>While the cloak is working, attacks against you already have Disadvantage — Dodge adds the Advantage on DEX saves.</span></div>';
+  if(c.type===T_OTHB&&c.choice==="darkflight")h+='<div class="note soft"><span class="tag">Shifted</span><span>Beast form for 1 minute: 6 temp HP, +10 ft, Necrotic Resistance, Reactive Movement.</span></div>';
+  if(c.type===T_OTHB&&c.choice==="claw")h+='<div class="note soft"><span class="tag">Claw</span><span>For 1 minute your strikes reach 15 ft and add 1d6 force. The d6 row appears on every strike.</span></div>';
+  return h;
+}
+function applyOther(c,v){
+  // undo whatever this card already switched on, then apply the new pick
+  if(c.applied==="darkflight"){G.dfUsed=Math.max(0,G.dfUsed-1);G.beast=false;G.temp=Math.max(0,G.temp-(c.tempGiven||0));c.tempGiven=0}
+  if(c.applied==="claw"){G.claw="ready"}
+  c.applied=null;
+  c.choice=c.choice===v?null:v;
+  if(c.choice==="darkflight"&&G.dfUsed<3&&!G.beast){G.dfUsed++;G.beast=true;c.tempGiven=Math.max(0,6-G.temp);G.temp=Math.max(G.temp,6);c.applied="darkflight"}
+  if(c.choice==="claw"&&G.claw==="ready"){G.claw="on";c.applied="claw"}
+}
+function footer(c){
+  if(c.group&&c.part===1)return "";
+  var u=slotUse();var spent=u.action>=1&&u.bonus>=1;
+  return '<div class="card-foot" style="margin-top:14px">'+(spent?'<div class="foot-note">Action and bonus action both spent — <b>that\'s the turn</b>. Your reaction is still open.</div>':'<button type="button" class="addatk" data-act="addafter" data-id="'+c.id+'">+ Add a strike</button>')+'</div>';
+}
+
+/* ===== economy, focus, resources ===== */
+function paintEconomy(){
+  var u=slotUse(),counts={action:u.action,bonus:u.bonus,reaction:u.reaction};
+  document.querySelectorAll(".slot").forEach(function(s){var n=counts[s.dataset.k];
+    s.className="slot"+(s.dataset.k==="reaction"?" tap":"")+(n>1?" used over":n===1?" used":"");
+    s.querySelector(".box").textContent=n>1?n:"✓"});
+  var lines=[];
+  if(u.action>1)lines.push("<b>"+u.action+" actions</b> — you only get one");
+  if(u.bonus>1)lines.push("<b>"+u.bonus+" bonus actions</b> — you only get one");
+  if(T.miscBonus)lines.push("Bonus action spent on <b>"+T.miscBonus+"</b>.");
+  if(!lines.length)lines.push(T.cards.length?"Attack action is two strikes. Flurry, the free strike and Patient Defense share one bonus action.":"Reaction: Deflect Attacks, Redirect Attack, Reactive Movement or an opportunity attack — one per round.");
+  $("econNote").innerHTML=lines.join("<br>");
+  var left=focusLeft();
+  $("pips").innerHTML=Array.from({length:FOCUS_MAX},function(_,i){return '<span class="pip'+(i<Math.max(0,left)?"":" out")+'"></span>'}).join("");
+  $("focusRow").className="focus"+(left<0?" over":left===0?" drained":"");
+  $("focusCount").textContent=left<0?Math.abs(left)+" over — you don't have it":left+" of "+FOCUS_MAX+" left";
+  $("fpNote").innerHTML="spent earlier "+G.banked+" &middot; this turn "+pendingFocus();
+  $("umRow").innerHTML='<span class="cn"><b>Uncanny Metabolism</b><small>when you roll Initiative, once per long rest · all focus back + 1d8+6 HP</small></span>'+
+    (G.umPend?'<div style="flex-basis:100%">'+strip(8,null,"um",0,"um","","d8")+'</div>':'<button type="button" class="btn'+(G.umUsed?"":" on")+'" id="umUse" style="flex:none;min-width:84px"'+(G.umUsed?" disabled":"")+'>'+(G.umUsed?"Spent":"Use")+'</button>');
+}
+function paintNow(){
+  var spd=45+(G.beast?10:0)+(T.cards.some(function(c){return c.type===T_DRUNK})?10:0);
+  $("nowGrid").innerHTML='<div><span class="k">Unarmed strike</span><span class="v"><em>+'+ATK+'</em> · 1d8+'+DMG+(clawOn()?" +1d6":"")+'</span></div>'+
+    '<div><span class="k">Speed</span><span class="v">'+spd+' ft'+(clawOn()?' · reach 15':'')+'</span></div>'+
+    '<div><span class="k">Monk DC · Wis</span><span class="v"><em>'+MONK_DC+'</em></span></div>'+
+    '<div><span class="k">Grapple DC · Dex</span><span class="v"><em>'+GRAPPLE_DC+'</em></span></div>';
+  var usesLeft=3-G.dfUsed;
+  $("dfBox").innerHTML='<div class="eff-top"><span class="eff-name"><b>Darkflight · beast form</b><small>bonus action, 1 minute · <b>6 temp HP</b> on shifting · +10 ft speed · Necrotic Resistance · Reactive Movement. Instinctual Shift: when you roll Initiative, shift with no action.</small></span>'+
+    '<span class="uses">'+[0,1,2].map(function(i){var sp=i<G.dfUsed;return '<button type="button" class="'+(sp?"spent":"")+'" data-dfpip="'+i+'" aria-label="'+(sp?"Refill this use":"Mark this use spent")+'"></button>'}).join("")+'</span></div>'+
+    '<div class="pairnote">'+(3-G.dfUsed)+' of 3 uses left · tap a box to refill or spend a use by hand.</div>'+
+    '<div class="row2">'+(G.beast?'<button type="button" class="btn on" id="dfRevert">Revert (minute is up)</button><button type="button" class="btn" id="dfUndo">Undo — shifted by mistake</button>':
+      '<button type="button" class="btn hot" id="dfInit"'+(usesLeft<1?" disabled":"")+'>Shift on Initiative (free)</button><button type="button" class="btn" id="dfBA"'+(usesLeft<1?" disabled":"")+'>Shift · bonus action</button>')+'</div>';
+  $("clawBox").innerHTML='<div class="eff-top"><span class="eff-name"><b>Eldritch Claw Tattoo</b><small>always: +1 to hit and damage, magical. Once per dawn, bonus action: <b>1 minute</b> of 15-ft reach and <b>+1d6 force</b> on hits.</small></span></div>'+
+    '<div class="row2">'+(G.claw==="ready"?'<button type="button" class="btn hot" id="clawGo">Activate · bonus action</button>':G.claw==="on"?'<button type="button" class="btn on" id="clawEnd">Claw active — the minute is up</button>':'<button type="button" class="btn" disabled>Used today</button>')+'</div>';
+  var BREWS=[
+    ["cd","Cinnamon Dragon","Magic action: 30-ft cone of toxic flame, DEX save DC "+MONK_DC+". Fail: 4d8 fire and Poisoned. Save: half. Use it every turn."],
+    ["hs","Heavenly Spirit","Resistance to two damage types you choose: Cold, Necrotic, Psychic or Radiant. Always on, no action."],
+    ["rd","Refreshing Dip","A pool of 6d8. Whenever you regain HP, spend one die for that much extra HP."],
+    ["none","No brew","Nothing brewed, or it's worn off."]];
+  var names={cd:"Cinnamon Dragon",hs:"Heavenly Spirit",rd:"Refreshing Dip",none:"none"};
+  $("brewSide").textContent=G.brew==="none"?"none":names[G.brew]+(G.brew8?" · 8 hours":" · 1 hour");
+  var bh='<div class="eff-name"><small>Choose one as you finish a short or long rest holding Brewer\'s Supplies. Drinking takes 1 minute; it lasts 1 hour, or 8 if you spend 1 focus brewing it. <b>Any other magical drink — a potion too — ends it.</b></small></div>';
+  BREWS.forEach(function(x){bh+='<button type="button" class="brewopt'+(G.brew===x[0]?" on "+x[0]:"")+'" data-brew="'+x[0]+'" aria-pressed="'+(G.brew===x[0])+'"><b>'+x[1]+'</b><span>'+x[2]+'</span></button>'});
+  if(G.brew==="hs"){
+    bh+='<div class="sect">Your two resistances'+(G.beast?' · beast form already gives Necrotic':'')+'</div><div class="choices">'+
+      ["Cold","Necrotic","Psychic","Radiant"].map(function(r){return '<button type="button" class="btn'+(G.hs.indexOf(r)>=0?" on":"")+'" data-act="hs" data-v="'+r+'">'+r+'</button>'}).join("")+'</div>';
+  }
+  if(G.brew==="rd"){
+    bh+='<div class="sect">Refreshing Dip pool · '+G.dip+' of 6 d8 left</div>'+
+      (G.dipPend?'<div class="pairnote">Tap the d8 you rolled — it\'s added to your HP.</div>'+strip(8,null,"dip",0,"dip","",""):'<div class="row2"><button type="button" class="btn on" id="dipUse"'+(G.dip<1?" disabled":"")+'>Spend a die on this heal</button></div>');
+  }
+  if(G.brew!=="none")bh+='<div class="eff-top" style="margin-top:12px"><span class="eff-name"><b>Enhanced to 8 hours</b><small>costs 1 focus when you brew it</small></span><button class="sw" type="button" id="swBrew8" aria-pressed="'+G.brew8+'" aria-label="Enhanced brew"></button></div>';
+  $("brewBox").innerHTML=bh;
+  $("swCloak").setAttribute("aria-pressed",G.cloak);
+  $("swStun").setAttribute("aria-pressed",G.stunCarry);
+  var big=$("hpBig");big.innerHTML=G.hp+(G.temp?'<span class="t">'+G.temp+'</span>':"")+"<small> / "+HP_MAX+"</small>";big.className="big"+(G.hp<=22?" low":"");
+  $("hpCap").innerHTML=G.temp?'<b>'+G.temp+' temp HP</b> in blue — damage comes off it first.':'Damage switches the cloak off until your next turn.';
+  paintHpPanel();
+  $("hpSide").textContent="AC "+AC+(G.cloak?" · cloak on":" · cloak off");
+}
+function paintDeflect(){
+  var d=T.defl,out=$("dOut"),cap=$("dCap"),sub=$("dSub");
+  $("bpsYes").className=d.bps?"on":"";$("bpsNo").className=d.bps?"":"on";
+  $("d10").innerHTML=faceGrid(10,d.roll,"d10",0,"").replace(/^<div class="facegrid">|<\/div>$/g,"");
+  if(!d.bps){out.textContent="–";out.className="n empty";cap.textContent="Deflect doesn't apply";sub.innerHTML="Deflect Attacks only works on <b>bludgeoning, piercing or slashing</b> damage.";return}
+  if(d.inc===null){out.textContent="–";out.className="n empty";cap.textContent="Damage you still take";sub.innerHTML="Reaction. Reduces the hit by <b>1d10+"+DEFL+"</b> ("+(1+DEFL)+"–"+(10+DEFL)+").";return}
+  if(d.roll===null){out.textContent="–";out.className="n empty";cap.textContent="Tap your d10";sub.innerHTML="Prevents <b>"+(1+DEFL)+" to "+(10+DEFL)+"</b>, average "+(5.5+DEFL)+".";return}
+  var prev=d.roll+DEFL,through=Math.max(0,d.inc-prev);
+  out.textContent=through;out.className="n"+(through===0?" zero":"");
+  cap.textContent=through===0?"Fully deflected":"Damage you still take";
+  sub.innerHTML=through===0?"You took no damage, so <b>the cloak stays on</b> (your DM's call). Spend <b>1 focus</b> to redirect — <b>no attack roll</b>: one creature makes a <b>DEX save vs "+MONK_DC+"</b> or takes <b>2d8+"+DEX+"</b> of the same type. 5 ft if melee, 60 ft if ranged."
+    :"Prevented <b>"+prev+"</b> of "+d.inc+". Redirect needs it down to 0.";
+}
+
+/* ===== damage / heal pad ===== */
+var hpMode=null,hpAmt="",healTemp=false;
+function paintHpPanel(){
+  var pn=$("hpPanel");if(!pn)return;
+  $("openDmg").setAttribute("aria-expanded",hpMode==="dmg");$("openHeal").setAttribute("aria-expanded",hpMode==="heal");
+  if(!hpMode){pn.hidden=true;pn.innerHTML="";return}
+  pn.hidden=false;
+  var n=parseInt(hpAmt,10)||0,what="";
+  if(hpMode==="dmg"){
+    var t=Math.min(G.temp,n),rest=n-t,after=Math.max(0,G.hp-rest);
+    what=n?(t?'<b>'+t+'</b> off temp HP, ':'')+'<b>'+rest+'</b> off HP<br>leaves <b>'+after+'</b>'+(G.temp-t?' +'+(G.temp-t)+' temp':''):'How much damage?';
+  }else if(healTemp){
+    what=n?(n>G.temp?'Temp HP becomes <b>'+n+'</b>':'You already have <b>'+G.temp+'</b> temp — it doesn\'t stack'):'How many temp HP?';
+  }else{
+    var gain=Math.min(HP_MAX-G.hp,n);what=n?'+<b>'+gain+'</b> HP → <b>'+(G.hp+gain)+'</b> / '+HP_MAX+(gain<n?'<br>capped at max':''):'How much healing?';
+  }
+  var h=(hpMode==="heal"?'<div class="pick-b" style="border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:8px"><button type="button" data-healmode="hp" class="'+(healTemp?"":"on")+'">Hit points</button><button type="button" data-healmode="temp" class="'+(healTemp?"on":"")+'">Temp HP</button></div>':'')+
+    '<div class="amt"><span class="n'+(n?"":" empty")+'" style="color:'+(n?(hpMode==="dmg"?"var(--fire)":"var(--moon)"):"")+'">'+(n||"0")+'</span><span class="w">'+what+'</span></div>'+
+    '<div class="keys">'+[1,2,3,4,5,6,7,8,9].map(function(d){return '<button type="button" data-key="'+d+'">'+d+'</button>'}).join("")+
+    '<button type="button" class="k-del" data-key="clr">Clear</button><button type="button" data-key="0">0</button><button type="button" class="k-del" data-key="del" aria-label="Delete">⌫</button></div>'+
+    '<div class="applyrow"><button type="button" class="btn" id="hpCancel">Cancel</button><button type="button" class="go '+hpMode+'" id="hpApply"'+(n?"":" disabled")+'>'+(hpMode==="dmg"?"Take "+(n||"")+" damage":healTemp?"Set temp HP":"Heal "+(n||""))+'</button></div>';
+  pn.innerHTML=h;
+}
+
+/* ===== readout, history, totals ===== */
+function renderReadout(){
+  var html="",grand=0,hits=0,miss=0,n=0;
+  T.cards.forEach(function(c,i){
+    if(!c.type)return;var d=cardDamage(i),line="",v="",vc="";
+    if(c.type===T_BREATH){var b=breathDamage(c);if(!b)return;n++;line="Cinnamon Dragon · "+c.bn+" creature"+(c.bn===1?"":"s")+" · full "+b.full+", half "+b.half;}
+    else if(c.type===T_OTHA||c.type===T_OTHB){if(!c.choice)return;n++;line=(c.type===T_OTHA?"Action":"Bonus action")+": <b>"+esc(typeName(c))+"</b>";}
+    else if(c.grab){if(!c.grabRes)return;n++;line=(c.grab==="grapple"?"Grapple":"Shove")+" vs DC "+GRAPPLE_DC+" · "+(c.grabRes==="fail"?"<b>it failed</b>":"it saved");}
+    else{if(c.face===null&&!c.call)return;n++;v=verdict(c)||"";vc=v;if(v==="hit"||v==="crit")hits++;else if(v==="miss")miss++;
+      line=(c.face!==null?"<b>"+c.face+"</b> → <b>"+(c.face+ATK)+"</b>":"d20 not entered")+(c.call?" · DM: "+c.call:T.ac!==null?" vs AC "+T.ac:"")+(landed(c)?" · "+dmgMath(c):"")+(c.stun?" · Stunning Strike: "+(c.stun==="stunned"?"<b>Stunned</b>":"saved"):"")+(c.push?" · pushed 5 ft":"");}
+    if(d!==null)grand+=d;
+    html+='<div class="ro"><div class="ro-head"><span class="n">Card '+(i+1)+'</span><span class="t">'+esc(typeName(c))+'</span>'+(v?'<span class="v '+vc+'">'+v+'</span>':'')+'</div><div class="ro-body"><div class="ro-lines">'+line+'</div><div class="ro-total'+(d===null?" none":"")+'">'+(d===null?"–":d)+'</div></div></div>';
+  });
+  $("readout").innerHTML=html;
+  $("roSum").innerHTML=n?("<b>"+hits+"</b> hit · <b>"+miss+"</b> missed<br><span class='big'>"+grand+"</span> total this turn"):"nothing rolled yet";
+  return {total:grand,count:n};
+}
+function typeName(c){
+  if(c.type===T_OTHA||c.type===T_OTHB){var l=c.type===T_OTHA?OTHER_A:OTHER_B;for(var i=0;i<l.length;i++)if(l[i][0]===c.choice)return l[i][1];return typeInfo(c.type)[0]}
+  return c.type===T_BREATH?"Cinnamon Dragon":typeInfo(c.type)[0]||"no type"}
+function renderHistory(){
+  $("histCount").textContent=G.history.length+(G.history.length===1?" turn":" turns");
+  if(!G.history.length){$("hist").innerHTML='<div class="hist-empty">No turns committed yet this session.</div>';return}
+  $("hist").innerHTML=G.history.map(function(e,i){return '<div class="ht"><div class="ht-head"><span class="n">Turn '+(i+1)+'</span><span class="tm">'+esc(e.time)+(e.focus?" · "+e.focus+" focus":"")+'</span><span class="tot">'+e.total+'</span></div><div class="ht-line">'+e.lines.map(esc).join("<br>")+'</div></div>'}).join("")+'<div style="height:5px"></div>';
+}
+
+/* ===== master refresh ===== */
+function refresh(){
+  $("attacks").innerHTML=T.cards.map(renderCard).join("");
+  $("noStrikes").hidden=T.cards.length>0;
+  $("addAttack").hidden=T.cards.length>0;
+  paintEconomy();paintNow();paintDeflect();
+  var r=renderReadout();
+  $("turnTotal").textContent=r.total;
+  $("runs").textContent=r.count?r.count+" card"+(r.count===1?"":"s")+" rolled":"nothing yet";
+  $("commit").disabled=!r.count;
+  $("lastTurn").textContent=G.last===null?"–":G.last;$("bestTurn").textContent=G.best===null?"–":G.best;
+  store();
+}
+
+/* ===== actions ===== */
+function cardById(id){id=+id;for(var i=0;i<T.cards.length;i++)if(T.cards[i].id===id)return T.cards[i];return null}
+function addCard(after){
+  var c=newCard();
+  if(after){var p=partnerOf(after),anchor=(p&&T.cards.indexOf(p)>T.cards.indexOf(after))?p:after;T.cards.splice(T.cards.indexOf(anchor)+1,0,c)}
+  else T.cards.push(c);
+  return c;
+}
+function setType(c,t){
+  if(c.type===t)t="";
+  if(c.applied)applyOther(c,c.choice);
+  c.choice=null;
+  var oldPaired=c.group?partnerOf(c):null;
+  if(oldPaired){T.cards.splice(T.cards.indexOf(oldPaired),1);c.group=null;c.part=null}
+  c.type=t;
+  if(cfg(t).paired){c.group=++groupSeq;c.part=1;var p=newCard(t);p.group=c.group;p.part=2;T.cards.splice(T.cards.indexOf(c)+1,0,p)}
+}
+function takeDamage(n){
+  n=Math.max(0,n|0);if(!n)return;var t=Math.min(G.temp,n);G.temp-=t;G.dfTemp=Math.max(0,(G.dfTemp||0)-t);G.hp=Math.max(0,G.hp-(n-t));G.cloak=false;
+}
+function heal(n){G.hp=Math.min(HP_MAX,G.hp+n)}
+function freshTurn(){
+  if(T.ac!==null)lastAC=T.ac;
+  T={cards:[],ac:lastAC,reaction:false,miscBonus:null,defl:{inc:null,roll:null,bps:true}};
+  G.cloak=true;$("dIn").value="";
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var a=b.dataset.act,c=b.dataset.id?cardById(b.dataset.id):null;
+  if(b.dataset.tab){showTab(b.dataset.tab);return}
+  if(a){
+    switch(a){
+      case "type":if(c)setType(c,b.dataset.v);break;
+      case "oth":if(c)applyOther(c,b.dataset.v);break;
+      case "hs":{var r2=b.dataset.v;G.hs=G.hs.indexOf(r2)>=0?G.hs.filter(function(x){return x!==r2}):G.hs.concat(r2).slice(-2);break}
+      case "kill":if(c){if(c.applied)applyOther(c,c.choice);var p=partnerOf(c);T.cards=T.cards.filter(function(x){return x!==c&&x!==p})}break;
+      case "addafter":addCard(c);break;
+      case "face":if(c){var v=+b.dataset.v;c.face=c.face===v?null:v;if(!landed(c)){c.stun=null;c.push=false}}break;
+      case "call":if(c){c.call=c.call===b.dataset.v?null:b.dataset.v;if(!landed(c)){c.stun=null;c.push=false}}break;
+      case "grab":if(c){c.grab=b.dataset.v||null;c.grabRes=null;c.stun=null;c.push=false}break;
+      case "grabres":if(c)c.grabRes=c.grabRes===b.dataset.v?null:b.dataset.v;break;
+      case "stun":if(c)c.stun=c.stun===b.dataset.v?null:b.dataset.v;break;
+      case "push":if(c)c.push=!c.push;break;
+      case "combo":if(c)c.combo=!c.combo;break;
+      case "dtype":if(c)c.dtype=b.dataset.v;break;
+      case "die":if(c){var f=b.dataset.f,vv=+b.dataset.v;c[f]=c[f]===vv?null:vv;if(/^(main|crit|claw|clawCrit)$/.test(f)&&c[f]!==1)c[f+"Re"]=null}break;
+      case "bd":if(c){var k=+b.dataset.f,x=+b.dataset.v;c.bd[k]=c.bd[k]===x?null:x}break;
+      case "bn":if(c){c.bn=Math.max(1,Math.min(12,c.bn+(+b.dataset.v)));while(c.bres.length<c.bn)c.bres.push("fail")}break;
+      case "bres":if(c)c.bres[+b.dataset.k]=b.dataset.v;break;
+      case "d10":T.defl.roll=T.defl.roll===+b.dataset.v?null:+b.dataset.v;break;
+      case "um":{var h=+b.dataset.v+MONK;heal(h);G.banked=0;G.umUsed=true;G.umPend=false;break}
+      case "dip":{heal(+b.dataset.v);G.dip=Math.max(0,G.dip-1);G.dipPend=false;break}
+    }
+    refresh();return;
+  }
+  if(b.dataset.brew){G.brew=b.dataset.brew;if(G.brew==="rd")G.dip=6;refresh();return}
+  if(b.dataset.key!==undefined){var kk=b.dataset.key;if(kk==="del")hpAmt=hpAmt.slice(0,-1);else if(kk==="clr")hpAmt="";else if(hpAmt.length<3)hpAmt=(hpAmt+kk).replace(/^0+/,"");paintHpPanel();return}
+  if(b.dataset.healmode){healTemp=b.dataset.healmode==="temp";paintHpPanel();return}
+  if(b.dataset.dfpip!==undefined){var ix=+b.dataset.dfpip;if(ix<G.dfUsed)G.dfUsed--;else G.dfUsed++;G.dfUsed=Math.max(0,Math.min(3,G.dfUsed));refresh();return}
+  switch(b.id){
+    case "addAttack":addCard(null);break;
+    case "fpMinus":if(G.banked>0)G.banked--;break;
+    case "fpPlus":G.banked++;break;
+    case "shortRest":G.banked=0;G.brew="none";G.brew8=false;G.dipPend=false;break;
+    case "longRest":confirmTap(b,"Confirm?",function(){G.banked=0;G.umUsed=false;G.umPend=false;G.dfUsed=0;G.beast=false;G.claw="ready";G.hp=HP_MAX;G.temp=0;G.brew="none";G.brew8=false;G.dip=6;G.last=null;G.best=null;refresh()});return;
+    case "umUse":G.umPend=true;break;
+    case "dfInit":case "dfBA":if(G.dfUsed<3){G.dfUsed++;G.beast=true;G.dfTemp=Math.max(0,6-G.temp);G.temp=Math.max(G.temp,6);G.dfBA=b.id==="dfBA";if(G.dfBA)T.miscBonus="Darkflight"}break;
+    case "dfRevert":G.beast=false;G.dfTemp=0;break;
+    case "dfUndo":G.beast=false;G.dfUsed=Math.max(0,G.dfUsed-1);G.temp=Math.max(0,G.temp-(G.dfTemp||0));G.dfTemp=0;if(G.dfBA&&T.miscBonus==="Darkflight")T.miscBonus=null;G.dfBA=false;
+      T.cards.forEach(function(x){if(x.applied==="darkflight"){x.applied=null;x.choice=null}});break;
+    case "openDmg":hpMode=hpMode==="dmg"?null:"dmg";hpAmt="";break;
+    case "openHeal":hpMode=hpMode==="heal"?null:"heal";hpAmt="";break;
+    case "hpApply":{var amt=parseInt(hpAmt,10)||0;if(amt>0){if(hpMode==="dmg")takeDamage(amt);else if(healTemp){if(amt>G.temp){G.temp=amt;G.dfTemp=0}}else heal(amt)}hpMode=null;hpAmt="";break}
+    case "hpCancel":hpMode=null;hpAmt="";break;
+    case "clawGo":G.claw="on";T.miscBonus="the Claw Tattoo";break;
+    case "clawEnd":G.claw="spent";break;
+    case "swCloak":G.cloak=!G.cloak;break;
+    case "swStun":G.stunCarry=!G.stunCarry;break;
+    case "swBrew8":if(!G.brew8){G.brew8=true;G.banked++}else{G.brew8=false;if(G.banked>0)G.banked--}break;
+    case "dipUse":G.dipPend=true;break;
+    case "bpsYes":T.defl.bps=true;break;
+    case "bpsNo":T.defl.bps=false;break;
+    case "dApply":{var d=T.defl;if(d.inc!==null){var thr=(d.bps&&d.roll!==null)?Math.max(0,d.inc-d.roll-DEFL):d.inc;if(d.bps&&d.roll!==null)T.reaction=true;if(thr>0)takeDamage(thr)}break}
+    case "dClear":T.defl={inc:null,roll:null,bps:true};$("dIn").value="";break;
+    case "useRedirect":if(!T.reaction){T.reaction=true;G.banked++}break;
+    case "useMove":T.reaction=true;break;
+    case "commit":confirmTap(b,"Confirm?",doCommit);return;
+    case "clearRolls":T.cards.forEach(function(x){var keep={id:x.id,type:x.type,group:x.group,part:x.part};var n2=newCard(x.type);Object.assign(x,n2,keep)});break;
+    case "discard":confirmTap(b,"Discard?",function(){freshTurn();refresh()});return;
+    case "histToggle":$("hist").hidden=!$("hist").hidden;b.textContent=$("hist").hidden?"Show history":"Hide history";return;
+    case "sessionReset":confirmTap(b,"Reset?",function(){G.history=[];G.last=null;G.best=null;freshTurn();refresh()});return;
+    default:return;
+  }
+  refresh();
+});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.act==="ac"){T.ac=t.value===""?null:+t.value;T.cards.forEach(function(c){if(!landed(c)){c.stun=null;c.push=false}});refresh()}
+  if(t.id==="ckDC"){ck.dc=t.value===""?null:+t.value;paintChecks()}
+});
+$("dIn").addEventListener("input",function(){var v=parseInt(this.value,10);T.defl.inc=isNaN(v)?null:v;paintDeflect()});
+document.querySelector('.slot[data-k="reaction"]').addEventListener("click",function(){T.reaction=!T.reaction;refresh()});
+
+function doCommit(){
+  var r=renderReadout();if(!r.count)return;
+  var lines=[];
+  T.cards.forEach(function(c,i){if(!c.type)return;var d=cardDamage(i);
+    if(c.type===T_BREATH){var b=breathDamage(c);if(b)lines.push("Cinnamon Dragon × "+c.bn+" = "+b.total)}
+    else if(c.type===T_OTHA||c.type===T_OTHB){if(c.choice)lines.push(typeName(c))}
+    else if(c.grab){if(c.grabRes)lines.push((c.grab==="grapple"?"Grapple":"Shove")+": "+(c.grabRes==="fail"?"landed":"saved"))}
+    else if(c.face!==null||c.call)lines.push(typeName(c)+" "+(c.face!==null?c.face+ATK:"")+" "+(verdict(c)||"")+(d!==null?" · "+d+" dmg":"")+(c.stun==="stunned"?" · Stunned":""))});
+  var spent=pendingFocus();G.banked+=spent;
+  var d=new Date();
+  G.history.push({time:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2),total:r.total,focus:spent,lines:lines});
+  G.last=r.total;if(G.best===null||r.total>G.best)G.best=r.total;
+  G.stunCarry=T.cards.some(function(c){return c.stun==="stunned"});
+  if(G.claw==="on"){} // claw minute tracked by you
+  freshTurn();renderHistory();refresh();
+  window.scrollTo&&window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* two-tap confirm */
+var armed=null,armTimer=null;
+function disarm(){if(armed){armed.el.textContent=armed.label;armed.el.classList.remove("arm");armed=null}clearTimeout(armTimer)}
+function confirmTap(el,prompt,act){
+  if(armed&&armed.el===el){var fn=armed.act;disarm();fn();return}
+  disarm();armed={el:el,label:el.textContent,act:act};el.textContent=prompt;el.classList.add("arm");armTimer=setTimeout(disarm,4000);
+}
+document.addEventListener("click",function(e){if(armed&&!armed.el.contains(e.target))disarm()},true);
+
+/* ===== tabs ===== */
+function showTab(w){
+  document.querySelectorAll(".tabs button").forEach(function(b){b.setAttribute("aria-selected",b.dataset.tab===w)});
+  $("paneRoll").hidden=w!=="roll";$("paneRollTail").hidden=w!=="roll";$("paneChecks").hidden=w!=="checks";$("paneKit").hidden=w!=="kit";$("paneSit").hidden=w!=="sit";
+  $("bar").hidden=w!=="roll";document.body.classList.toggle("nobar",w!=="roll");
+  try{window.scrollTo({top:0,behavior:"smooth"})}catch(e){}
+}
+
+/* ===== checks ===== */
+var ABIL={str:{n:"Strength",m:-1},dex:{n:"Dexterity",m:4},con:{n:"Constitution",m:2},int:{n:"Intelligence",m:-1},wis:{n:"Wisdom",m:3},cha:{n:"Charisma",m:0}};
+var SAVE_PROF={str:1,dex:1};
+var SKILLS=[["Acrobatics","dex",1],["Animal Handling","wis",0],["Arcana","int",0],["Athletics","str",1],["Deception","cha",0],["History","int",0],["Insight","wis",0],["Intimidation","cha",0],["Investigation","int",0],["Medicine","wis",0],["Nature","int",0],["Perception","wis",1],["Performance","cha",1],["Persuasion","cha",0],["Religion","int",0],["Sleight of Hand","dex",1],["Stealth","dex",0],["Survival","wis",0]];
+var TOOLS=[["Brewer's Supplies","int",1],["Navigator's Tools","wis",1],["Drum","cha",1]];
+var ck={name:null,abil:null,prof:false,kind:"",dc:null,face:null};
+function sgn(v){return(v>=0?"+":"−")+Math.abs(v)}
+function chk(name,ab,prof,kind,sub){var m=ABIL[ab].m+(prof?PROF:0),on=ck.name===name&&ck.kind===kind;
+  return '<button type="button" class="chk'+(prof?" prof":"")+(on?" on":"")+'" data-ck="'+esc(kind+"|"+name+"|"+ab+"|"+(prof?1:0))+'" aria-pressed="'+on+'"><span class="nm">'+esc(name)+'<em>'+(sub||ABIL[ab].n.slice(0,3))+(prof?" · prof":"")+'</em></span><span class="mv">'+sgn(m)+'</span></button>'}
+function paintChecks(){
+  $("grpSaves").innerHTML=Object.keys(ABIL).map(function(k){return chk(ABIL[k].n,k,!!SAVE_PROF[k],"save","saving throw")}).join("");
+  $("grpAbil").innerHTML=Object.keys(ABIL).map(function(k){return chk(ABIL[k].n,k,false,"abil","raw check")}).join("");
+  $("grpSkills").innerHTML=SKILLS.map(function(r){return chk(r[0],r[1],!!r[2],"skill")}).join("");
+  $("grpTools").innerHTML=TOOLS.map(function(r){return chk(r[0],r[1],!!r[2],"tool","tool · "+ABIL[r[1]].n.slice(0,3))}).join("");
+  $("ckD20").innerHTML=faceGrid(20,ck.face,"ckface",0,"").replace(/^<div class="facegrid">|<\/div>$/g,"");
+  var kinds={save:"saving throw",abil:"ability check",skill:"skill check",tool:"tool check"};
+  $("ckPicked").textContent=ck.name?ck.name+" "+kinds[ck.kind]:"nothing picked";
+  var rows="",total=null;
+  if(!ck.name)rows='<div class="fx none"><span class="t">pick a check, save or skill above</span><span class="v">–</span></div>';
+  else{var mod=ABIL[ck.abil].m+(ck.prof?PROF:0);
+    rows+='<div class="fx'+(ck.face===null?" none":"")+'"><span class="t">d20 rolled</span><span class="v">'+(ck.face===null?"–":ck.face)+'</span></div>';
+    rows+='<div class="fx"><span class="t">'+ABIL[ck.abil].n+'</span><span class="v">'+sgn(ABIL[ck.abil].m)+'</span></div>';
+    if(ck.prof)rows+='<div class="fx"><span class="t">Proficiency</span><span class="v">+'+PROF+'</span></div>';
+    if(ck.face!==null){total=ck.face+mod;rows+='<div class="fx sum"><span class="t">'+esc(ck.name)+'</span><span class="v">'+total+'</span></div>'}}
+  $("ckFormula").innerHTML=rows;
+  var big=$("ckTotal"),vd=$("ckVerdict");
+  if(total===null){big.textContent="–";big.style.color="var(--line)";$("ckLab").textContent="Total";$("ckMath").textContent=ck.name?"Tap the d20 face you rolled":"Pick a check above, then the d20 face you rolled";vd.className="verdict";vd.textContent=""}
+  else{big.textContent=total;big.style.color="";$("ckLab").textContent=ck.name;$("ckMath").innerHTML="<b>"+ck.face+"</b> rolled · "+ABIL[ck.abil].n+" "+sgn(ABIL[ck.abil].m)+(ck.prof?" · Proficiency +"+PROF:"")+" = <b>"+total+"</b>";
+    if(ck.dc===null){vd.className="verdict";vd.textContent=""}else{var pass=total>=ck.dc;vd.className="verdict "+(pass?"hit":"miss");vd.textContent=pass?"success":"failure"}}
+  var sel=$("ckDC");if(!sel.options.length){sel.innerHTML='<option value="">Set DC</option>'+Array.from({length:26},function(_,i){return '<option value="'+(i+5)+'">'+(i+5)+'</option>'}).join("")}
+  sel.className="dcsel"+(ck.dc!==null?" live":"");
+}
+$("paneChecks").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.ck){var p=b.dataset.ck.split("|"),same=ck.name===p[1]&&ck.kind===p[0];
+    ck.name=same?null:p[1];ck.kind=same?"":p[0];ck.abil=same?null:p[2];ck.prof=!same&&p[3]==="1";paintChecks();e.stopPropagation()}
+  else if(b.dataset.act==="ckface"){var v=+b.dataset.v;ck.face=ck.face===v?null:v;paintChecks();e.stopPropagation()}
+},true);
+
+/* ===== boot ===== */
+T.ac=null;renderHistory();paintChecks();refresh();
+})();
+</script>
+</body>
+</html>
