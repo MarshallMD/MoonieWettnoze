@@ -22,6 +22,7 @@
     --fire:#FF7A2E; --fire-hi:#FFAA73; --fire-dim:#7A3412;
     --gold:#FFD166; --gold-hi:#FFE3A1; --gold-dim:#6B5418;
     --moon:#8FD3FF; --moon-hi:#C4E8FF; --moon-dim:#22577A;
+    --chi:#3EE6A3; --chi-hi:#9AF5D0; --chi-dim:#16664A; --chi-wash:rgba(62,230,163,.14);
     --fire-wash:rgba(255,122,46,.15); --moon-wash:rgba(143,211,255,.12); --gold-wash:rgba(255,209,102,.13);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
@@ -32,7 +33,7 @@
       radial-gradient(90% 45% at 12% 100%, rgba(255,122,46,.10) 0%, transparent 60%);
     background-attachment:fixed;color:var(--text);
     font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:15px;line-height:1.4;
-    padding:calc(14px + var(--sat)) 12px calc(150px + var(--sab));-webkit-text-size-adjust:100%;overflow-x:hidden;
+    padding:calc(14px + var(--sat)) 12px calc(196px + var(--sab));-webkit-text-size-adjust:100%;overflow-x:hidden;
   }
   body.nobar{padding-bottom:calc(24px + var(--sab))}
   .wrap{max-width:540px;margin:0 auto}
@@ -62,11 +63,14 @@
   .econ-note b{color:var(--gold-hi);font-weight:600}
   .focus{display:flex;align-items:center;gap:9px;padding:12px;border-top:1px solid var(--line-soft)}
   .focus .nm{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);flex:1;line-height:1.35}
-  .focus .nm b{display:block;font-size:13px;letter-spacing:.04em;color:var(--moon);font-weight:600;margin-top:2px}
+  .focus .nm b{display:block;font-size:13px;letter-spacing:.04em;color:var(--chi);font-weight:600;margin-top:2px}
   .focus.over .nm b{color:var(--gold-hi)}.focus.drained .nm b{color:var(--dim)}
   .pips{display:flex;gap:7px;flex:none;flex-wrap:wrap;justify-content:flex-end}
-  .pip{width:16px;height:16px;border-radius:50%;border:1px solid var(--moon);background:var(--moon);box-shadow:0 0 8px rgba(143,211,255,.45)}
-  .pip.out{background:transparent;border-color:var(--line);box-shadow:none}
+  /* focus = jade chi orbs, a colour nothing else on the screen uses */
+  .pip{appearance:none;padding:0;cursor:pointer;width:26px;height:26px;border-radius:50%;border:2px solid var(--chi);background:radial-gradient(circle at 35% 30%,var(--chi-hi),var(--chi) 60%);box-shadow:0 0 10px rgba(62,230,163,.55)}
+  .pip.out{background:transparent;border-color:var(--chi-dim);box-shadow:none}
+  .pip:active{transform:scale(.9)}
+  .pips{gap:8px}
   .fp-bar{display:flex;align-items:center;gap:8px;padding:0 12px 11px}
   .sq{appearance:none;min-width:40px;height:36px;flex:none;border-radius:6px;border:1px solid var(--line);background:var(--void);color:var(--mute);font-size:16px;line-height:1;cursor:pointer;padding:0 8px;font-family:"IBM Plex Mono",monospace}
   .sq:active{border-color:var(--moon);color:var(--moon)}
@@ -365,6 +369,10 @@
   .sit-t td:last-child,.sit-t th:last-child{text-align:right;color:var(--moon-hi);font-weight:700}
   .sit-t th{font-size:13px;color:var(--dim);font-weight:700}
   .ftxt>p>b{color:var(--fire-hi)}
+  .bar-focus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding:6px 10px;border:1px solid var(--chi-dim);border-radius:8px;background:var(--chi-wash)}
+  .bf-lab{font-size:14px;color:var(--chi-hi);font-weight:700}.bf-lab b{color:var(--chi);font-size:16px;margin-left:4px}
+  .bar-focus .pip{width:28px;height:28px}
+  .bar-focus.over{border-color:var(--gold);background:var(--gold-wash)}.bar-focus.over .bf-lab,.bar-focus.over .bf-lab b{color:var(--gold)}
   [hidden]{display:none!important}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   :focus-visible{outline:2px solid var(--moon);outline-offset:2px}
@@ -719,6 +727,7 @@
     <span class="combat"><span class="st"><i>last</i><b id="lastTurn">–</b></span><span class="st best"><i>best</i><b id="bestTurn">–</b></span></span>
     <span class="n" id="turnTotal">0</span>
   </div>
+  <div class="bar-focus"><span class="bf-lab">Focus <b id="barFocus">6/6</b></span><span class="pips" id="barPips"></span></div>
   <div class="bar-btns"><button type="button" class="btn go" id="commit">Commit turn</button><button type="button" class="btn" id="clearRolls">Clear rolls</button><button type="button" class="btn" id="discard">Discard</button></div>
 </div></div>
 
@@ -1050,7 +1059,10 @@ function paintEconomy(){
   if(!lines.length)lines.push(T.cards.length?"Attack action is two strikes. Flurry, the free strike and Patient Defense share one bonus action.":"Reaction: Deflect Attacks, Redirect Attack, Reactive Movement or an opportunity attack — one per round.");
   $("econNote").innerHTML=lines.join("<br>");
   var left=focusLeft();
-  $("pips").innerHTML=Array.from({length:FOCUS_MAX},function(_,i){return '<span class="pip'+(i<Math.max(0,left)?"":" out")+'"></span>'}).join("");
+  var pipsHtml=Array.from({length:FOCUS_MAX},function(_,i){var full=i<Math.max(0,left);return '<button type="button" class="pip'+(full?"":" out")+'" data-pip="'+(full?"spend":"refill")+'" aria-label="'+(full?"Spend a focus point":"Give back a focus point")+'"></button>'}).join("");
+  $("pips").innerHTML=pipsHtml;$("barPips").innerHTML=pipsHtml;
+  $("barFocus").textContent=Math.max(0,left)+"/"+FOCUS_MAX;
+  document.querySelector(".bar-focus").classList.toggle("over",left<0);
   $("focusRow").className="focus"+(left<0?" over":left===0?" drained":"");
   $("focusCount").textContent=left<0?Math.abs(left)+" over — you don't have it":left+" of "+FOCUS_MAX+" left";
   $("fpNote").innerHTML="spent earlier "+G.banked+" &middot; this turn "+pendingFocus();
@@ -1234,6 +1246,7 @@ document.addEventListener("click",function(e){
   if(b.dataset.brew){G.brew=b.dataset.brew;if(G.brew==="rd")G.dip=6;refresh();return}
   if(b.dataset.key!==undefined){var kk=b.dataset.key;if(kk==="del")hpAmt=hpAmt.slice(0,-1);else if(kk==="clr")hpAmt="";else if(hpAmt.length<3)hpAmt=(hpAmt+kk).replace(/^0+/,"");paintHpPanel();return}
   if(b.dataset.healmode){healTemp=b.dataset.healmode==="temp";paintHpPanel();return}
+  if(b.dataset.pip){if(b.dataset.pip==="spend")G.banked++;else if(G.banked>0)G.banked--;refresh();return}
   if(b.dataset.dfpip!==undefined){var ix=+b.dataset.dfpip;if(ix<G.dfUsed)G.dfUsed--;else G.dfUsed++;G.dfUsed=Math.max(0,Math.min(3,G.dfUsed));refresh();return}
   switch(b.id){
     case "addAttack":addCard(null);break;
